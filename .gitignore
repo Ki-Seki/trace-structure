@@ -1,0 +1,23 @@
+# Secrets
+openai-key
+
+# Experiment outputs live in the HF dataset repo Ki-Seki/trace-structure-exp
+experiment_outputs/
+
+# Python
+.venv/
+__pycache__/
+
+# LaTeX build artifacts
+aaai27/*.aux
+aaai27/*.bbl
+aaai27/*.blg
+aaai27/*.fdb_latexmk
+aaai27/*.fls
+aaai27/*.log
+aaai27/*.out
+aaai27/*.xdv
+aaai27/AnonymousSubmission2027.pdf
+
+# Review copy at repo root
+/AnonymousSubmission2027.pdf
