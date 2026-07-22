@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="247.409191pt" height="128.88pt" viewBox="0 0 247.409191 128.88" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-07-20T00:45:49.954532</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.0, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 128.88 
+L 247.409191 128.88 
+L 247.409191 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 110.376403 76.23758 
+C 112.270395 70.993067 112.873892 65.368769 112.135697 59.841818 
+C 111.397501 54.314867 109.339094 49.046101 106.1351 44.48249 
+C 102.931105 39.918879 98.674762 36.193229 93.727152 33.6216 
+C 88.779541 31.049971 83.284644 29.7072 77.708613 29.7072 
+L 77.708613 41.2848 
+C 81.425967 41.2848 85.089232 42.17998 88.387639 43.8944 
+C 91.686045 45.608819 94.523608 48.092586 96.659604 51.134993 
+C 98.7956 54.1774 100.167871 57.689911 100.660002 61.374545 
+C 101.152132 65.059179 100.749801 68.808711 99.487139 72.305053 
+z
+" style="fill: #3a78a8; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 55.516284 91.158307 
+C 59.805662 94.721081 64.890584 97.199085 70.339675 98.3821 
+C 75.788767 99.565115 81.443455 99.418715 86.824031 97.955318 
+C 92.204607 96.491922 97.15449 93.754115 101.253764 89.974158 
+C 105.353038 86.194201 108.48241 81.482093 110.376403 76.23758 
+L 99.487139 72.305053 
+C 98.224477 75.801395 96.13823 78.942801 93.40538 81.462772 
+C 90.672531 83.982744 87.372609 85.807948 83.785558 86.783545 
+C 80.198508 87.759143 76.428715 87.856743 72.795988 87.068067 
+C 69.16326 86.27939 65.773312 84.627388 62.913727 82.252205 
+z
+" style="fill: #d3873f; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 60.116818 34.491775 
+C 55.308906 37.315976 51.251051 41.256882 48.287495 45.980172 
+C 45.32394 50.703461 43.540926 56.071682 43.089715 61.629427 
+C 42.638503 67.187172 43.532224 72.772707 45.69506 77.912188 
+C 47.857896 83.051669 51.226906 87.595533 55.516284 91.158307 
+L 62.913727 82.252205 
+C 60.054141 79.877022 57.808135 76.847779 56.366244 73.421459 
+C 54.924354 69.995138 54.32854 66.271448 54.629347 62.566285 
+C 54.930155 58.861121 56.118831 55.282307 58.094534 52.133448 
+C 60.070238 48.984588 62.775475 46.357317 65.980749 44.474517 
+z
+" style="fill: #765a92; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 77.708613 29.7072 
+C 74.629622 29.7072 71.564257 30.116619 68.593194 30.924682 
+C 65.622131 31.732745 62.771665 32.9323 60.116818 34.491775 
+L 65.980749 44.474517 
+C 67.750648 43.434866 69.650958 42.635163 71.631667 42.096455 
+C 73.612376 41.557746 75.655952 41.2848 77.708613 41.2848 
+z
+" style="fill: #3f8c7a; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 11.5px; font-family: 'TeX Gyre Termes', 'Tinos', 'DejaVu Serif', serif; text-anchor: middle; fill: #263238" x="77.708613" y="66.1441" transform="rotate(-0 77.708613 66.1441)">6,554</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 6.4px; font-family: 'TeX Gyre Termes', 'Tinos', 'DejaVu Serif', serif; text-anchor: middle; fill: #8d9298" x="77.708613" y="74.9313" transform="rotate(-0 77.708613 74.9313)">paired groups</text>
+   </g>
+   <g id="patch_6">
+    <path d="M 96.813274 27.1986 
+Q 101.174612 34.832102 105.53595 42.465603 
+" style="fill: none; stroke: #3a78a8; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'TeX Gyre Termes', 'Tinos', 'DejaVu Serif', serif; text-anchor: end; fill: #263238" x="113.888612" y="22.0652" transform="rotate(-0 113.888612 22.0652)">OpenR1-Math</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 6.05px; font-family: 'TeX Gyre Termes', 'Tinos', 'DejaVu Serif', serif; text-anchor: end; fill: #8d9298" x="113.888612" y="28.52495" transform="rotate(-0 113.888612 28.52495)">math | 2,000</text>
+   </g>
+   <g id="patch_7">
+    <path d="M 87.334962 98.59642 
+Q 87.142798 98.508614 86.950634 98.420809 
+" style="fill: none; stroke: #d3873f; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'TeX Gyre Termes', 'Tinos', 'DejaVu Serif', serif; text-anchor: end; fill: #263238" x="112.441412" y="106.0028" transform="rotate(-0 112.441412 106.0028)">AceMath</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 6.05px; font-family: 'TeX Gyre Termes', 'Tinos', 'DejaVu Serif', serif; text-anchor: end; fill: #8d9298" x="112.441412" y="112.46255" transform="rotate(-0 112.441412 112.46255)">mixed math | 2,000</text>
+   </g>
+   <g id="patch_8">
+    <path d="M 24.7562 89.672104 
+Q 33.145355 76.476236 41.53451 63.280368 
+" style="fill: none; stroke: #765a92; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'TeX Gyre Termes', 'Tinos', 'DejaVu Serif', serif; text-anchor: end; fill: #263238" x="35.739812" y="98.7668" transform="rotate(-0 35.739812 98.7668)">OpenCode</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 6.05px; font-family: 'TeX Gyre Termes', 'Tinos', 'DejaVu Serif', serif; text-anchor: end; fill: #8d9298" x="35.739812" y="105.22655" transform="rotate(-0 35.739812 105.22655)">code | 2,000</text>
+   </g>
+   <g id="patch_9">
+    <path d="M 42.152296 30.046515 
+Q 54.308845 30.237161 66.465394 30.427807 
+" style="fill: none; stroke: #3f8c7a; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 6.8px; font-family: 'TeX Gyre Termes', 'Tinos', 'DejaVu Serif', serif; text-anchor: end; fill: #263238" x="38.151812" y="31.710013" transform="rotate(-0 38.151812 31.710013)">AgentBench</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 6.05px; font-family: 'TeX Gyre Termes', 'Tinos', 'DejaVu Serif', serif; text-anchor: end; fill: #8d9298" x="38.151812" y="38.17002" transform="rotate(-0 38.151812 38.17002)">agent | 554</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_10">
+    <path d="M 158.993013 60.50016 
+L 196.982012 60.50016 
+Q 198.501573 60.50016 198.501573 58.284 
+L 198.501573 12.7296 
+Q 198.501573 10.51344 196.982012 10.51344 
+L 158.993013 10.51344 
+Q 157.473453 10.51344 157.473453 12.7296 
+L 157.473453 58.284 
+Q 157.473453 60.50016 158.993013 60.50016 
+z
+" clip-path="url(#p4d30adf25d)" style="fill: #f3f6f8"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 202.047213 60.50016 
+L 240.036213 60.50016 
+Q 241.555772 60.50016 241.555772 58.284 
+L 241.555772 12.7296 
+Q 241.555772 10.51344 240.036213 10.51344 
+L 202.047213 10.51344 
+Q 200.527653 10.51344 200.527653 12.7296 
+L 200.527653 58.284 
+Q 200.527653 60.50016 202.047213 60.50016 
+z
+" clip-path="url(#p4d30adf25d)" style="fill: #f3f6f8"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 158.993013 118.36656 
+L 196.982012 118.36656 
+Q 198.501573 118.36656 198.501573 116.1504 
+L 198.501573 70.596 
+Q 198.501573 68.37984 196.982012 68.37984 
+L 158.993013 68.37984 
+Q 157.473453 68.37984 157.473453 70.596 
+L 157.473453 116.1504 
+Q 157.473453 118.36656 158.993013 118.36656 
+z
+" clip-path="url(#p4d30adf25d)" style="fill: #f3f6f8"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 202.047213 118.36656 
+L 240.036213 118.36656 
+Q 241.555772 118.36656 241.555772 116.1504 
+L 241.555772 70.596 
+Q 241.555772 68.37984 240.036213 68.37984 
+L 202.047213 68.37984 
+Q 200.527653 68.37984 200.527653 70.596 
+L 200.527653 116.1504 
+Q 200.527653 118.36656 202.047213 118.36656 
+z
+" clip-path="url(#p4d30adf25d)" style="fill: #f3f6f8"/>
+   </g>
+   <g id="PathCollection_1">
+    <path d="M 162.791913 24.08492 
+C 163.354493 24.08492 163.894108 23.861405 164.291913 23.4636 
+C 164.689717 23.065795 164.913233 22.526181 164.913233 21.9636 
+C 164.913233 21.401019 164.689717 20.861405 164.291913 20.4636 
+C 163.894108 20.065795 163.354493 19.84228 162.791913 19.84228 
+C 162.229332 19.84228 161.689717 20.065795 161.291913 20.4636 
+C 160.894108 20.861405 160.670592 21.401019 160.670592 21.9636 
+C 160.670592 22.526181 160.894108 23.065795 161.291913 23.4636 
+C 161.689717 23.861405 162.229332 24.08492 162.791913 24.08492 
+z
+" clip-path="url(#p4d30adf25d)" style="fill: #244f73"/>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 6.35px; font-family: 'TeX Gyre Termes', 'Tinos', 'DejaVu Serif', serif; text-anchor: start; fill: #263238" x="168.279213" y="23.833873" transform="rotate(-0 168.279213 23.833873)">Pairing key</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 5.45px; font-family: 'TeX Gyre Termes', 'Tinos', 'DejaVu Serif', serif; fill: #8d9298" transform="translate(162.791913 39.24319)">Problem x model</text>
+    <text style="font-size: 5.45px; font-family: 'TeX Gyre Termes', 'Tinos', 'DejaVu Serif', serif; fill: #8d9298" transform="translate(162.791913 44.94653)">or pool</text>
+   </g>
+   <g id="PathCollection_2">
+    <path d="M 205.846113 24.08492 
+C 206.408693 24.08492 206.948308 23.861405 207.346113 23.4636 
+C 207.743917 23.065795 207.967433 22.526181 207.967433 21.9636 
+C 207.967433 21.401019 207.743917 20.861405 207.346113 20.4636 
+C 206.948308 20.065795 206.408693 19.84228 205.846113 19.84228 
+C 205.283532 19.84228 204.743917 20.065795 204.346113 20.4636 
+C 203.948308 20.861405 203.724792 21.401019 203.724792 21.9636 
+C 203.724792 22.526181 203.948308 23.065795 204.346113 23.4636 
+C 204.743917 23.861405 205.283532 24.08492 205.846113 24.08492 
+z
+" clip-path="url(#p4d30adf25d)" style="fill: #244f73"/>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 6.35px; font-family: 'TeX Gyre Termes', 'Tinos', 'DejaVu Serif', serif; text-anchor: start; fill: #263238" x="211.333413" y="23.83685" transform="rotate(-0 211.333413 23.83685)">Outcomes</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 5.45px; font-family: 'TeX Gyre Termes', 'Tinos', 'DejaVu Serif', serif; fill: #8d9298" transform="translate(205.846113 39.22403)">1 correct</text>
+    <text style="font-size: 5.45px; font-family: 'TeX Gyre Termes', 'Tinos', 'DejaVu Serif', serif; fill: #8d9298" transform="translate(205.846113 45.49153)">1 incorrect</text>
+   </g>
+   <g id="PathCollection_3">
+    <path d="M 162.791913 81.95132 
+C 163.354493 81.95132 163.894108 81.727805 164.291913 81.33 
+C 164.689717 80.932195 164.913233 80.392581 164.913233 79.83 
+C 164.913233 79.267419 164.689717 78.727805 164.291913 78.33 
+C 163.894108 77.932195 163.354493 77.70868 162.791913 77.70868 
+C 162.229332 77.70868 161.689717 77.932195 161.291913 78.33 
+C 160.894108 78.727805 160.670592 79.267419 160.670592 79.83 
+C 160.670592 80.392581 160.894108 80.932195 161.291913 81.33 
+C 161.689717 81.727805 162.229332 81.95132 162.791913 81.95132 
+z
+" clip-path="url(#p4d30adf25d)" style="fill: #244f73"/>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 6.35px; font-family: 'TeX Gyre Termes', 'Tinos', 'DejaVu Serif', serif; text-anchor: start; fill: #263238" x="168.279213" y="81.70325" transform="rotate(-0 168.279213 81.70325)">Labels</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 5.45px; font-family: 'TeX Gyre Termes', 'Tinos', 'DejaVu Serif', serif; fill: #8d9298" transform="translate(162.791913 96.542875)">Native binary</text>
+    <text style="font-size: 5.45px; font-family: 'TeX Gyre Termes', 'Tinos', 'DejaVu Serif', serif; fill: #8d9298" transform="translate(162.791913 102.810375)">no thresholding</text>
+   </g>
+   <g id="PathCollection_4">
+    <path d="M 205.846113 81.95132 
+C 206.408693 81.95132 206.948308 81.727805 207.346113 81.33 
+C 207.743917 80.932195 207.967433 80.392581 207.967433 79.83 
+C 207.967433 79.267419 207.743917 78.727805 207.346113 78.33 
+C 206.948308 77.932195 206.408693 77.70868 205.846113 77.70868 
+C 205.283532 77.70868 204.743917 77.932195 204.346113 78.33 
+C 203.948308 78.727805 203.724792 79.267419 203.724792 79.83 
+C 203.724792 80.392581 203.948308 80.932195 204.346113 81.33 
+C 204.743917 81.727805 205.283532 81.95132 205.846113 81.95132 
+z
+" clip-path="url(#p4d30adf25d)" style="fill: #244f73"/>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 6.35px; font-family: 'TeX Gyre Termes', 'Tinos', 'DejaVu Serif', serif; text-anchor: start; fill: #263238" x="211.333413" y="81.70325" transform="rotate(-0 211.333413 81.70325)">Selection</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 5.45px; font-family: 'TeX Gyre Termes', 'Tinos', 'DejaVu Serif', serif; fill: #8d9298" transform="translate(205.846113 97.052535)">Deterministic</text>
+    <text style="font-size: 5.45px; font-family: 'TeX Gyre Termes', 'Tinos', 'DejaVu Serif', serif; fill: #8d9298" transform="translate(205.846113 102.824)">SHA-256 priority</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p4d30adf25d">
+   <rect x="157.304613" y="2.88" width="84.42" height="123.12"/>
+  </clipPath>
+ </defs>
+</svg>

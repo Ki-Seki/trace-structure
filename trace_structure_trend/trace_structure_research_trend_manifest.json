@@ -1,0 +1,169 @@
+{
+  "schema_version": "2.0",
+  "cutoff": "2026-06-30",
+  "corpus_definition": "Original studies in which an already generated natural-language reasoning trace, or its step-aligned representation, is a primary object of post-hoc structural, semantic, or trajectory-level analysis.",
+  "categories": {
+    "graph_topology": "Explicit graph, tree, topology, basin, or geometric trace representation.",
+    "semantic_steps": "Explicit step, segment, operator, discourse, formal-role, or error-stage decomposition.",
+    "trace_dynamics": "Trace-internal progression, divergence, information flow, or temporal behavior."
+  },
+  "excluded": [
+    "generation-time search topologies such as ToT and GoT",
+    "generic process reward models without trace-structure analysis",
+    "papers that merely use or distill CoT traces",
+    "input knowledge-graph reasoning and unrelated graph reasoning",
+    "pure hidden-state analysis without a trace-aligned object",
+    "surveys, datasets without a new trace-analysis method, and post-cutoff papers"
+  ],
+  "search_protocol": {
+    "arxiv_queries": 10,
+    "arxiv_result_pages": 34,
+    "unique_candidates": 2300,
+    "candidate_pool": "trace_paper_candidate_pool.csv",
+    "citation_expansion": [
+      "Evaluating Step-by-step Reasoning Traces: A Survey",
+      "ReasoningFlow: Discourse Structures for Understanding LLM Reasoning Traces",
+      "included-paper related-work and citation chains"
+    ],
+    "screening": "Manual title and abstract screening, followed by method-text checks for ambiguous candidates and arXiv API verification of first submission dates.",
+    "deduplication_key": "arXiv ID",
+    "date_field": "arXiv Atom API published field (first submission date)"
+  },
+  "paper_count": 75,
+  "category_counts": {
+    "semantic_steps": 25,
+    "graph_topology": 36,
+    "trace_dynamics": 14
+  },
+  "half_year_new_counts": {
+    "2022 H1": {
+      "graph_topology": 0,
+      "semantic_steps": 0,
+      "trace_dynamics": 0
+    },
+    "2022 H2": {
+      "graph_topology": 0,
+      "semantic_steps": 0,
+      "trace_dynamics": 0
+    },
+    "2023 H1": {
+      "graph_topology": 0,
+      "semantic_steps": 1,
+      "trace_dynamics": 0
+    },
+    "2023 H2": {
+      "graph_topology": 1,
+      "semantic_steps": 0,
+      "trace_dynamics": 0
+    },
+    "2024 H1": {
+      "graph_topology": 1,
+      "semantic_steps": 0,
+      "trace_dynamics": 0
+    },
+    "2024 H2": {
+      "graph_topology": 2,
+      "semantic_steps": 0,
+      "trace_dynamics": 0
+    },
+    "2025 H1": {
+      "graph_topology": 8,
+      "semantic_steps": 3,
+      "trace_dynamics": 4
+    },
+    "2025 H2": {
+      "graph_topology": 7,
+      "semantic_steps": 6,
+      "trace_dynamics": 5
+    },
+    "2026 H1": {
+      "graph_topology": 17,
+      "semantic_steps": 15,
+      "trace_dynamics": 5
+    }
+  },
+  "half_year_cumulative_counts": {
+    "2022 H1": {
+      "graph_topology": 0,
+      "semantic_steps": 0,
+      "trace_dynamics": 0
+    },
+    "2022 H2": {
+      "graph_topology": 0,
+      "semantic_steps": 0,
+      "trace_dynamics": 0
+    },
+    "2023 H1": {
+      "graph_topology": 0,
+      "semantic_steps": 1,
+      "trace_dynamics": 0
+    },
+    "2023 H2": {
+      "graph_topology": 1,
+      "semantic_steps": 1,
+      "trace_dynamics": 0
+    },
+    "2024 H1": {
+      "graph_topology": 2,
+      "semantic_steps": 1,
+      "trace_dynamics": 0
+    },
+    "2024 H2": {
+      "graph_topology": 4,
+      "semantic_steps": 1,
+      "trace_dynamics": 0
+    },
+    "2025 H1": {
+      "graph_topology": 12,
+      "semantic_steps": 4,
+      "trace_dynamics": 4
+    },
+    "2025 H2": {
+      "graph_topology": 19,
+      "semantic_steps": 10,
+      "trace_dynamics": 9
+    },
+    "2026 H1": {
+      "graph_topology": 36,
+      "semantic_steps": 25,
+      "trace_dynamics": 14
+    }
+  },
+  "milestones_not_counted": [
+    {
+      "date": "2022-01-28",
+      "label": "CoT",
+      "role": "historical milestone"
+    },
+    {
+      "date": "2024-02-05",
+      "label": "GRPO",
+      "role": "historical milestone"
+    },
+    {
+      "date": "2025-01-22",
+      "label": "DeepSeek-R1",
+      "role": "historical milestone"
+    }
+  ],
+  "inputs": {
+    "trace_structure_trend_data.csv": {
+      "bytes": 118452,
+      "sha256": "ed4c0720e0e7b9d39e51096c0ed26a8aa068d3e53b14ecf2172ff948b15a7e4b"
+    },
+    "trace_paper_candidate_pool.csv": {
+      "bytes": 3893814,
+      "sha256": "08a57ab85d0c0e4c3bba0664c2dc90f684cd53a0f7a19e70458c46c848a6b275"
+    }
+  },
+  "outputs": {
+    "trace_structure_research_trend.pdf": {
+      "bytes": 17615,
+      "sha256": "04d0165b62b93b3e8030dbddea361305845974501388f35272e8dfded9600f1e"
+    },
+    "trace_structure_research_trend.png": {
+      "bytes": 55164,
+      "sha256": "07ed7a980a6453fbf4ab4271b7793d20d6294e1d5246e8f527e3eddf1e886ac6"
+    }
+  }
+}
