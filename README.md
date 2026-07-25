@@ -75,5 +75,13 @@ bash exp_supplementary_stats/run.sh      # writes aaai27/tables/*.tex
 python aaai27/figures/generate_statistical_figures.py
 ```
 
-The paper (`aaai27/AnonymousSubmission2027.tex`) compiles with XeLaTeX
-(`latexmk -xelatex AnonymousSubmission2027`).
+The paper and its supplementary compile with XeLaTeX from `aaai27/`:
+
+```bash
+latexmk -xelatex AnonymousSubmission2027   # main paper
+latexmk -xelatex TechnicalAppendix         # separate supplementary PDF
+```
+
+Per AAAI requirements the technical appendix is a separate,
+self-contained PDF; the main text references its tables as fixed labels
+(A1--A5), so renumbering there requires touching both files.
