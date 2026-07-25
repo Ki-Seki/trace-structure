@@ -532,8 +532,8 @@ TDA_PRM_VARIANT_LABELS = {
     "prm_steps": "Matched PRM800K steps",
 }
 TDA_PRM_READER_LABELS = {
-    "tda28": "tda28",
-    "tda28_plus_format5": "tda28+Format5",
+    "tda28": "TDA28",
+    "tda28_plus_format5": "TDA28+Format5",
     "length4": "Length4",
     "format5": "Format5",
 }
