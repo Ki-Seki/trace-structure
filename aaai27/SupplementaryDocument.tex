@@ -1,0 +1,75 @@
+% AAAI-27 Supplementary Document, submitted separately from the main paper.
+% Compile with: latexmk -xelatex SupplementaryDocument
+\documentclass[letterpaper]{article}
+\usepackage[submission]{aaai2027}
+\usepackage[UTF8]{ctex}
+\usepackage[hyphens]{url}
+\urlstyle{rm}
+\def\UrlFont{\rm}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\frenchspacing
+
+\pdfinfo{
+/TemplateVersion (2027.1)
+}
+
+\title{Supplementary Document:\\Post-Hoc Reasoning Trace Structures Do Not Reliably Measure Reasoning Quality}
+\author{Anonymous Authors}
+\affiliations{Anonymous Affiliation}
+
+\begin{document}
+
+\maketitle
+
+\setcounter{secnumdepth}{1}
+\renewcommand{\thesection}{\Alph{section}}
+\renewcommand{\thetable}{A\arabic{table}}
+
+\section{复现忠实性锚定}
+\label{appendix:fidelity}
+
+三条被审计管线均按``论文明确设定优先、未指明处遵循官方代码默认''的原则进行 best-effort 字节级复现；表~\ref{tab:fidelity-anchors} 给出全部固定锚点。切分规则、embedding 模型、聚类调度、filtration 构造、标注 prompts 与 reader 结构直接取自各自论文明确给出的设定，并以固定 commit、数据集 revision 与模型 revision 锚定。每条结果记录都携带包含这些字段的可校验 run signature，断点续跑时逐记录校验，任何设定漂移都会使运行失败而非静默混入。数据侧同样锚定：四个 trace-pair 配置来自公开数据集仓库的固定 revision，选样由 SHA-256 优先级确定性给出；PRM800K 源文件按字节数与 SHA-256 校验。三个标注 prompts 逐字取自官方实现，代码仓库的 run signatures 给出其 SHA-256。LCoT2Tree 原文使用 DeepSeek V3 作为标注器；V3 已从官方 API 下线，我们使用同系后继 DeepSeek V4 Flash（官方 API，temperature 0.6，thinking 关闭）。
+
+全部实验在单张 NVIDIA RTX PRO 6000（96GB）与 Linux 环境下运行，主要软件为 Python 3.13、PyTorch 2.13、PyTorch Geometric 2.6、scikit-learn 1.7、ripser 0.6 与 sentence-transformers 5.x；精确版本由代码仓库锁文件与 run signatures 给出。
+
+\begin{table*}[t]
+\centering
+\small
+\caption{复现锚点。所有 revision/commit 均以短哈希显示；完整值见代码仓库中的 run signatures。}
+\label{tab:fidelity-anchors}
+\begin{tabular}{llp{0.60\textwidth}}
+\toprule
+\textbf{管线} & \textbf{组件} & \textbf{锚定设定} \\
+\midrule
+共享 & trace-pair benchmark & \texttt{[anonymized]/ReasoningTracePairs}@\texttt{74408de}；SHA-256 确定性选样（seed 42） \\
+共享 & PRM800K 源 & \texttt{openai/prm800k}@\texttt{7ecc794}；镜像 \texttt{codys12/PRM800K}@\texttt{43f8553}；文件 SHA-256 校验 \\
+\midrule
+SARL & 切分与嵌入 & 段落边界 + discourse markers；\texttt{Qwen3-Embedding-0.6B}@\texttt{97b0c61} \\
+SARL & 构图与读出 & $k{=}\max(2,\lfloor\sqrt{n}\rfloor)$ KMeans（seed 42）；无向跨簇转移图；主文式~(2) \\
+\midrule
+TDA & 切分与嵌入 & 官方清理 + 行内句末切分；\texttt{all-mpnet-base-v2}@\texttt{e8c3b32} \\
+TDA & 结构与读出 & 余弦距离 Vietoris--Rips；$H_0/H_1$ 28 维摘要；OLS + 分组五折 OOF \\
+\midrule
+LCoT2Tree & 官方实现 & \texttt{GangweiJiang/LCoT2Tree}@\texttt{0681bc5}；prompts 逐字一致并附 SHA-256 \\
+LCoT2Tree & annotator & DeepSeek V4 Flash 官方 API（temperature 0.6，thinking 关闭；原文 V3 已下线） \\
+LCoT2Tree & tokenizer & \texttt{DeepSeek-R1-Distill-Qwen-32B}@\texttt{711ad2e} \\
+LCoT2Tree & GATv2 reader & 两层、hidden 64、Adam $10^{-3}$、batch 32、patience 15、五个训练种子 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{覆盖损耗与标签不对称}
+\label{appendix:attrition}
+
+表~\ref{tab:coverage-attrition} 报告每个方法在每个配置上无法处理的轨迹侧计数。结构方法的覆盖损耗并非标签对称：LCoT2Tree 在 AceMath 上错误轨迹的标注失败约为正确轨迹的两倍（154 对 77），SARL 在 OpenR1 与 agent 轨迹上的失败也显著偏向错误侧。因此有效样本上的一切指标都隐含以``结构可构造''为条件，该条件本身与正确性相关；审计与后续使用都应报告这一选择效应。
+
+\begin{table*}[t]
+\centering
+\small
+\caption{覆盖损耗：各方法有效 pair 数与按标签分侧的轨迹失败计数，Binom.\ $p$ 为失败侧别的精确二项检验。}
+\label{tab:coverage-attrition}
+\input{tables/table_coverage_attrition}
+\end{table*}
+
+\end{document}

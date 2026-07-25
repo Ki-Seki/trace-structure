@@ -1,0 +1,21 @@
+# Secrets
+openai-key
+
+# Experiment outputs live in the companion HF dataset repo (see README)
+experiment_outputs/
+
+# Python
+.venv/
+__pycache__/
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.xdv
+*.pdf
+*.synctex.gz
