@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-07-26T09:26:36.163542+00:00",
+  "generated_at_utc": "2026-07-26T13:26:11.096617+00:00",
   "generator": "generate_audit_tables.py",
   "inputs": {
     "experiment_outputs/exp_lcot2tree_trace_pairs/summary_acemath-mixed.json": {
@@ -32,21 +32,16 @@
       "bytes": 915,
       "sha256": "a97a6f8d9422a8faed1c6cdb83efda729e88e48efbee80ace9a52e03d2f0b13f"
     },
-    "table_ordering_decomposition.tex": {
-      "bytes": 1917,
-      "sha256": "06c949105c9754d1e1af67dc1825d16dc96c88b1f398a3b1f202b0f545fffc6a"
-    },
     "table_prm800k_substitution.tex": {
       "bytes": 1225,
       "sha256": "73c46fc756af45d8372438197cbf2b6a6181e517f858a82abbc1bd52ba4b96dc"
     },
     "table_unified_audit.tex": {
-      "bytes": 3195,
-      "sha256": "2d14e9c80ac306beeb9e4956b5efe5fc9ad4f69f5beb8f466d958d08a97aae07"
+      "bytes": 2688,
+      "sha256": "2c63e0d2f3dc18d069f3afb36025a23ddbe5296250e3c9847ef84b3b65cc410f"
     }
   },
   "tables": [
-    "decomposition",
     "attrition",
     "prm800k-substitution",
     "unified-audit"

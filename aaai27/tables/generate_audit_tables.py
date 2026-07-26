@@ -86,7 +86,6 @@ def parse_args() -> argparse.Namespace:
         default="all",
         choices=(
             "all",
-            "decomposition",
             "attrition",
             "prm800k-substitution",
             "unified-audit",
@@ -693,53 +692,6 @@ def audit_cell(rate: float | None, se: float | None) -> str:
     return f"\\auditmetric{{{format_rate(rate)}}}{{{format_rate(se)}}}"
 
 
-def decomposition_row(name: str, entry: dict[str, Any]) -> str:
-    conditional = entry["bootstrap"]["non_tie_conditional_win_rate"]
-    sign = entry["exact_sign_test"]
-    wins = entry["positive_wins"]
-    losses = entry["negative_wins"]
-    ties = entry["ties"]
-    if isinstance(wins, float):
-        counts = f"{wins:.1f} / {losses:.1f} / {ties:.1f}"
-    else:
-        counts = f"{wins:,} / {losses:,} / {ties:,}"
-    return (
-        f"{name} & {counts} & "
-        f"{format_rate(entry['strict_pairwise_accuracy'])} & "
-        f"{format_rate(entry['tie_rate'])} & "
-        f"{format_rate(entry['non_tie_conditional_win_rate'])}"
-        f"{{\\scriptsize$\\,\\pm\\,${format_rate(conditional['bootstrap_se'])}}} & "
-        f"{format_p(sign['two_sided_p_value'] if sign else None)} \\\\"
-    )
-
-
-def make_decomposition_table(output_dir: Path) -> tuple[Path, set[Path]]:
-    decomposition = read_json(SUPPLEMENTARY_PATH)["ordering_decomposition"]
-    lines = [
-        GENERATED_HEADER,
-        "\\begin{tabular}{llccccc}",
-        "\\toprule",
-        "\\textbf{Method} & \\textbf{Config} & \\textbf{Win/Loss/Tie} & "
-        "\\textbf{PairAcc} & \\textbf{Collision} & "
-        "\\textbf{Cond.\\ win} & \\textbf{Sign $p$} \\\\",
-        "\\midrule",
-    ]
-    for method in ("SARL", "TDA", "LCoT2Tree", "Format5"):
-        for subset in SUBSETS:
-            entry = decomposition[method][subset]
-            row = decomposition_row(SUBSET_LABELS[subset], entry)
-            lines.append(f"{method} & {row}")
-        if method == "SARL":
-            entry = decomposition[method]["prm800k_local_substitution"]
-            lines.append(f"{method} & {decomposition_row('PRM800K subst.', entry)}")
-        lines.append("\\midrule")
-    lines[-1] = "\\bottomrule"
-    lines.append("\\end{tabular}")
-    path = output_dir / "table_ordering_decomposition.tex"
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return path, {SUPPLEMENTARY_PATH}
-
-
 def make_attrition_table(output_dir: Path) -> tuple[Path, set[Path]]:
     attrition = read_json(SUPPLEMENTARY_PATH)["coverage_attrition"]
     lines = [
@@ -810,10 +762,7 @@ def make_prm800k_substitution_table(output_dir: Path) -> tuple[Path, set[Path]]:
 
 
 def unified_metric_row(label: str, cells: list[str]) -> list[str]:
-    return [
-        "\\rowcolor{auditMain}",
-        f"\\cellcolor{{white}} & {label} & " + " & ".join(cells) + " \\\\",
-    ]
+    return [f"& {label} & " + " & ".join(cells) + " \\\\"]
 
 
 def unified_metric_cells(
@@ -886,11 +835,10 @@ def make_unified_audit_table(output_dir: Path) -> tuple[Path, set[Path]]:
     max_tda_tie = max(
         decomposition["TDA"][subset]["tie_rate"] for subset in SUBSETS
     )
-    lines += [
-        "\\rowcolor{auditMain}",
-        "\\cellcolor{white} & TDA Collision rate (\\%) & \\multicolumn{4}{c}"
-        f"{{{format_rate(max_tda_tie)} across all configurations}} \\\\",
-    ]
+    lines.append(
+        "& TDA Collision rate (\\%) & \\multicolumn{4}{c}"
+        f"{{{format_rate(max_tda_tie)} across all configurations}} \\\\"
+    )
     lines.append("\\cdashline{2-6}[0.4pt/2pt]")
     lines.append(
         unified_group_close(
@@ -953,12 +901,11 @@ def make_unified_audit_table(output_dir: Path) -> tuple[Path, set[Path]]:
         for reader in baseline_readers
         for subset in SUBSETS
     )
-    lines += [
-        "\\rowcolor{auditMain}",
-        "\\cellcolor{white} & Collision rate (\\%) & \\multicolumn{4}{c}"
+    lines.append(
+        "& Collision rate (\\%) & \\multicolumn{4}{c}"
         f"{{At most {format_rate(max_baseline_tie)} across all readers and "
-        "configurations} \\\\",
-    ]
+        "configurations} \\\\"
+    )
     lines.append("\\cdashline{2-6}[0.4pt/2pt]")
     lines.append(
         unified_group_close(
@@ -977,7 +924,6 @@ def make_unified_audit_table(output_dir: Path) -> tuple[Path, set[Path]]:
 def main() -> None:
     args = parse_args()
     builders = {
-        "decomposition": make_decomposition_table,
         "attrition": make_attrition_table,
         "prm800k-substitution": make_prm800k_substitution_table,
         "unified-audit": make_unified_audit_table,

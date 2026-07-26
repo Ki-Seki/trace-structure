@@ -1,12 +1,11 @@
 {
   "figures": [
-    "dataset",
     "margins",
     "sarl",
     "tda",
     "trend"
   ],
-  "generated_at_utc": "2026-07-26T04:05:36.349583+00:00",
+  "generated_at_utc": "2026-07-26T13:26:11.784680+00:00",
   "generator": "generate_statistical_figures.py",
   "hf_dataset": "Ki-Seki/trace-structure-exp",
   "hf_revision": "14d739a7d750314239801ebc938d6b5c0b441241",
@@ -121,62 +120,41 @@
     }
   },
   "outputs": {
-    "paired_dataset_construction.pdf": {
-      "bytes": 21109,
-      "sha256": "b833cc479b16da5d742d034c953b3705f37cc6d17bdf0f747a6d8125e0d1ae0c"
-    },
-    "paired_dataset_construction.png": {
-      "bytes": 86105,
-      "sha256": "da09c21b3e4e1dc83540a0d29a59bbb50aadfb8bf31643bf86d76343d9551d77"
-    },
-    "paired_dataset_construction.svg": {
-      "bytes": 13654,
-      "sha256": "4c39b27bef961a4b0b35eec9362608b3418f2a8ccfade4196d041df8d5816925"
-    },
     "paired_margin_distributions.pdf": {
-      "bytes": 52328,
-      "sha256": "3df631c7758d1f435ccfab5e98c05d17f026e6a7c4bbbca5cf572e91e18f8a4b"
+      "bytes": 52332,
+      "sha256": "da39f1552d505c65d704562820cbb9a3154249e586481894037a1769c5178135"
     },
     "paired_margin_distributions.png": {
-      "bytes": 187675,
-      "sha256": "49771cb6c3ffcd9c616e490e89005fbfc6fad2d27156a24b7f56dc72df41d678"
+      "bytes": 193245,
+      "sha256": "f8e49ed39f0c1fba1d2aa89922010c2214f4707eaf14a74e6f9b5c82a9f6e49d"
     },
     "sarl_prm800k_sensitivity.pdf": {
-      "bytes": 17927,
-      "sha256": "d97384c13c8d95663413bd4d2d953a208266f118be0efce5772e498ef05193cb"
+      "bytes": 17924,
+      "sha256": "f71aed97913389d99f04d8a62db583ca8b7162b200dd5df81ab161f510839464"
     },
     "sarl_prm800k_sensitivity.png": {
-      "bytes": 79746,
-      "sha256": "36ec4eb9e2048bb3e99278cd77be2c3a337cc941bdd129d76562f29f5ff0ae55"
+      "bytes": 76005,
+      "sha256": "a881bab062fb6c2ec92bc3bbb740c0574ea51e12e509b0f09116bd75a56c1ed1"
     },
     "tda_cardinality_coupling.pdf": {
-      "bytes": 22906,
-      "sha256": "073fc78cba7f1e9696559ed295f2a2cf6a5a19e09053aa10d2b8d9c075cca152"
+      "bytes": 22512,
+      "sha256": "505816236ef4d1e9f838aa78744d206dba831fc694aad7639c85e3c3c89c8f00"
     },
     "tda_cardinality_coupling.png": {
-      "bytes": 101489,
-      "sha256": "b0d414e720e4cb222157e69ad87f41eba96a7051938e281a8cf7d092a0ab66e1"
+      "bytes": 92800,
+      "sha256": "f94408cb2f33c1ec306caf1508f0eb717e4599d84fac12eb02423d2284dd905a"
     },
     "trace_structure_research_trend.pdf": {
-      "bytes": 26612,
-      "sha256": "4a3bc6ebab3197122c62e619223d6d5887e0ae3f01c900fe42437c49069919db"
+      "bytes": 26604,
+      "sha256": "4b943e987d8f7cee0f9adf9914b846f6b5d3fffc828eabab6904f132b2db94a4"
     },
     "trace_structure_research_trend.png": {
-      "bytes": 84474,
-      "sha256": "73beef0fb12f1083229d91d549f8da5b14a5a0d7b14b50dab76287cfcc5e4430"
+      "bytes": 84384,
+      "sha256": "9e581c6daf223af65ececbd68a2a3d3c8cbc9c1409611a363f98c5c90ca301c4"
     }
   },
   "seed": 42,
   "statistics": {
-    "dataset": {
-      "selected_groups": {
-        "acemath-mixed": 2000,
-        "general-agentbench": 554,
-        "opencode-reasoning2": 2000,
-        "openr1-math": 2000
-      },
-      "total_selected_groups": 6554
-    },
     "margins": {
       "cohort": "intersection of method-valid group_ids within each configuration",
       "configurations": {

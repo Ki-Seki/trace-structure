@@ -13,7 +13,7 @@ from typing import Any, Iterable
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+from matplotlib.patches import FancyBboxPatch
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -68,7 +68,7 @@ TREND_PERIODS = (
 TREND_TOTAL = 75
 # Categorical accents shared with the pipeline figure; the four-color set
 # (bar blue + three method accents) passes the CVD palette validator.
-TREND_BAR = "#2E74B5"
+TREND_BAR = "#3A78A8"
 TREND_BAR_DARK = "#1F3B63"
 TREND_SLATE = "#5A6B7F"
 TREND_SLATE_SOFT = "#8A96A5"
@@ -82,7 +82,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--figure",
         default="all",
-        choices=("all", "dataset", "margins", "sarl", "tda", "trend"),
+        choices=("all", "margins", "sarl", "tda", "trend"),
         help="Figure family to generate.",
     )
     parser.add_argument("--seed", type=int, default=42)
@@ -416,7 +416,7 @@ def make_margin_distribution_figure(
                 width=bin_width * 0.92,
                 bottom=row_y,
                 color=COLORS["red"],
-                alpha=0.18,
+                alpha=0.32,
                 linewidth=0,
                 zorder=1,
             )
@@ -426,7 +426,7 @@ def make_margin_distribution_figure(
                 width=bin_width * 0.92,
                 bottom=row_y,
                 color=COLORS["blue"],
-                alpha=0.18,
+                alpha=0.32,
                 linewidth=0,
                 zorder=1,
             )
@@ -444,7 +444,7 @@ def make_margin_distribution_figure(
                 row_y,
                 row_y + negative_height,
                 color=COLORS["red"],
-                alpha=0.10,
+                alpha=0.22,
                 linewidth=0,
                 zorder=2,
             )
@@ -453,7 +453,7 @@ def make_margin_distribution_figure(
                 row_y,
                 row_y + positive_height,
                 color=COLORS["blue"],
-                alpha=0.10,
+                alpha=0.22,
                 linewidth=0,
                 zorder=2,
             )
@@ -461,14 +461,14 @@ def make_margin_distribution_figure(
                 negative_x,
                 row_y + negative_height,
                 color=COLORS["red"],
-                linewidth=0.40,
+                linewidth=0.62,
                 zorder=3,
             )
             axis.plot(
                 positive_x,
                 row_y + positive_height,
                 color=COLORS["blue"],
-                linewidth=0.40,
+                linewidth=0.62,
                 zorder=3,
             )
 
@@ -580,219 +580,6 @@ def make_margin_distribution_figure(
         crop=False,
     )
     return outputs, output_metadata, sources, statistics
-
-
-def draw_rounded_box(
-    ax: plt.Axes,
-    xy: tuple[float, float],
-    width: float,
-    height: float,
-    facecolor: str,
-    edgecolor: str,
-    title: str,
-    subtitle: str,
-) -> None:
-    box = FancyBboxPatch(
-        xy,
-        width,
-        height,
-        boxstyle="round,pad=0.012,rounding_size=0.025",
-        linewidth=0.9,
-        facecolor=facecolor,
-        edgecolor=edgecolor,
-        transform=ax.transAxes,
-    )
-    ax.add_patch(box)
-    ax.text(
-        xy[0] + width / 2,
-        xy[1] + height * 0.62,
-        title,
-        transform=ax.transAxes,
-        ha="center",
-        va="center",
-        fontsize=8.2,
-        fontweight="bold",
-        color=edgecolor,
-    )
-    ax.text(
-        xy[0] + width / 2,
-        xy[1] + height * 0.28,
-        subtitle,
-        transform=ax.transAxes,
-        ha="center",
-        va="center",
-        fontsize=6.8,
-        color=COLORS["ink"],
-    )
-
-
-def draw_arrow(
-    ax: plt.Axes, start: tuple[float, float], end: tuple[float, float]
-) -> None:
-    ax.add_patch(
-        FancyArrowPatch(
-            start,
-            end,
-            transform=ax.transAxes,
-            arrowstyle="-|>",
-            mutation_scale=9,
-            linewidth=0.9,
-            color=COLORS["navy"],
-        )
-    )
-
-
-def make_dataset_figure(
-    output_dir: Path,
-) -> tuple[list[Path], dict[str, Any], set[Path], dict[str, Any]]:
-    fig = plt.figure(figsize=(3.35, 1.90))
-    pie_ax = fig.add_axes([0.00, 0.03, 0.62, 0.94])
-    ax_right = fig.add_axes([0.64, 0.05, 0.35, 0.90])
-
-    dataset_rows = (
-        ("OpenR1-Math", "math", 2000, COLORS["blue"]),
-        ("AceMath", "mixed math", 2000, COLORS["orange"]),
-        ("OpenCode", "code", 2000, COLORS["purple"]),
-        ("AgentBench", "agent", 554, COLORS["teal"]),
-    )
-    wedges, _ = pie_ax.pie(
-        [row[2] for row in dataset_rows],
-        startangle=90,
-        counterclock=False,
-        colors=[row[3] for row in dataset_rows],
-        radius=0.72,
-        wedgeprops={"width": 0.24, "edgecolor": "white", "linewidth": 1.0},
-    )
-    pie_ax.text(
-        0,
-        0.035,
-        "6,554",
-        ha="center",
-        va="center",
-        fontsize=11.5,
-        fontweight="bold",
-        color=COLORS["ink"],
-    )
-    pie_ax.text(
-        0,
-        -0.18,
-        "paired groups",
-        ha="center",
-        va="center",
-        fontsize=6.4,
-        color=COLORS["gray"],
-    )
-    pie_ax.set_aspect("equal")
-    pie_ax.set_xlim(-1.55, 1.55)
-    pie_ax.set_ylim(-1.18, 1.18)
-    pie_ax.axis("off")
-
-    label_positions = (
-        ((0.75, 0.92), "right"),
-        ((0.72, -0.82), "right"),
-        ((-0.87, -0.67), "right"),
-        ((-0.82, 0.72), "right"),
-    )
-    for wedge, (name, domain, count, color), (position, alignment) in zip(
-        wedges, dataset_rows, label_positions
-    ):
-        angle = np.deg2rad((wedge.theta1 + wedge.theta2) / 2.0)
-        anchor = (0.73 * np.cos(angle), 0.73 * np.sin(angle))
-        pie_ax.annotate(
-            name,
-            xy=anchor,
-            xytext=position,
-            ha=alignment,
-            va="center",
-            fontsize=6.8,
-            fontweight="bold",
-            color=COLORS["ink"],
-            arrowprops={
-                "arrowstyle": "-",
-                "color": color,
-                "linewidth": 0.9,
-                "shrinkA": 2.0,
-                "shrinkB": 2.0,
-            },
-        )
-        pie_ax.text(
-            position[0],
-            position[1] - 0.14,
-            f"{domain} | {count:,}",
-            ha=alignment,
-            va="center",
-            fontsize=6.05,
-            color=COLORS["gray"],
-        )
-
-    ax_right.set_xlim(0, 1)
-    ax_right.set_ylim(0, 1)
-    ax_right.axis("off")
-    pair_properties = (
-        ("Pairing key", "Problem x model\nor pool"),
-        ("Outcomes", "1 correct\n1 incorrect"),
-        ("Labels", "Native binary\nno thresholding"),
-        ("Selection", "Deterministic\nSHA-256 priority"),
-    )
-    tile_positions = ((0.01, 0.54), (0.52, 0.54), (0.01, 0.07), (0.52, 0.07))
-    bullet_color = COLORS["navy"]
-    for (title, subtitle), (x, y) in zip(pair_properties, tile_positions):
-        ax_right.add_patch(
-            FancyBboxPatch(
-                (x, y),
-                0.47,
-                0.39,
-                transform=ax_right.transAxes,
-                boxstyle="round,pad=0.008,rounding_size=0.018",
-                facecolor="#F3F6F8",
-                edgecolor="none",
-            )
-        )
-        ax_right.scatter(
-            [x + 0.055],
-            [y + 0.305],
-            s=18,
-            marker="o",
-            facecolor=bullet_color,
-            edgecolor="none",
-            zorder=3,
-            transform=ax_right.transAxes,
-        )
-        ax_right.text(
-            x + 0.12,
-            y + 0.305,
-            title,
-            transform=ax_right.transAxes,
-            ha="left",
-            va="center",
-            fontsize=6.35,
-            fontweight="bold",
-        )
-        ax_right.text(
-            x + 0.055,
-            y + 0.205,
-            subtitle,
-            transform=ax_right.transAxes,
-            ha="left",
-            va="top",
-            fontsize=5.45,
-            color=COLORS["gray"],
-            linespacing=1.15,
-        )
-
-    outputs, output_metadata = save_figure(
-        fig, "paired_dataset_construction", output_dir, include_svg=True
-    )
-    stats = {
-        "selected_groups": {
-            "openr1-math": 2000,
-            "acemath-mixed": 2000,
-            "opencode-reasoning2": 2000,
-            "general-agentbench": 554,
-        },
-        "total_selected_groups": 6554,
-    }
-    return outputs, output_metadata, set(), stats
 
 
 def load_sarl_data() -> tuple[dict[str, Any], set[Path]]:
@@ -909,7 +696,7 @@ def make_sarl_figure(
     low = np.array([point["ci"][0] for point in points]) * 100
     high = np.array([point["ci"][1] for point in points]) * 100
 
-    fig, axis = plt.subplots(figsize=(3.35, 2.25))
+    fig, axis = plt.subplots(figsize=(3.35, 2.02))
     axis.fill_between(x, low, high, color=COLORS["blue"], alpha=0.15, linewidth=0)
     axis.plot(
         x,
@@ -1021,13 +808,16 @@ def make_tda_figure(
             for feature in features
         ]
     )
-    fig, axis = plt.subplots(figsize=(3.35, 2.65))
+    fig, axis = plt.subplots(figsize=(3.35, 2.05))
+    sequential_blue = mpl.colors.LinearSegmentedColormap.from_list(
+        "audit_blues", ["#EDF3FA", "#3A78A8", "#1F3B63"]
+    )
     image = axis.imshow(
         matrix,
         aspect="auto",
-        cmap="coolwarm",
-        vmin=-1,
-        vmax=1,
+        cmap=sequential_blue,
+        vmin=0.70,
+        vmax=1.0,
         interpolation="nearest",
     )
     axis.set_xticks(np.arange(len(CONFIGS)), [label for _, label in CONFIGS])
@@ -1041,7 +831,7 @@ def make_tda_figure(
     for row_index in range(matrix.shape[0]):
         for column_index in range(matrix.shape[1]):
             value = matrix[row_index, column_index]
-            text_color = "white" if abs(value) > 0.72 else COLORS["ink"]
+            text_color = "white" if value > 0.90 else COLORS["ink"]
             axis.text(
                 column_index,
                 row_index,
@@ -1053,10 +843,11 @@ def make_tda_figure(
             )
     colorbar = fig.colorbar(image, ax=axis, fraction=0.055, pad=0.025)
     colorbar.set_label("Spearman $\\rho$", fontsize=6.8)
+    colorbar.set_ticks([0.70, 0.80, 0.90, 1.00])
     colorbar.ax.tick_params(labelsize=6.6)
     for spine in axis.spines.values():
         spine.set_visible(False)
-    fig.subplots_adjust(left=0.34, right=0.90, top=0.98, bottom=0.12)
+    fig.subplots_adjust(left=0.34, right=0.90, top=0.97, bottom=0.14)
 
     outputs, output_metadata = save_figure(
         fig, "tda_cardinality_coupling", output_dir
@@ -1064,271 +855,6 @@ def make_tda_figure(
     stats = {
         "heatmap_features": features,
         "heatmap_spearman": matrix.tolist(),
-    }
-    return outputs, output_metadata, sources, stats
-
-
-def count_lcot_collisions(path: Path) -> dict[str, int]:
-    valid_pairs = 0
-    identical_model_inputs = 0
-    both_one_node = 0
-    for row in iter_jsonl(path):
-        positive = row["positive"]
-        negative = row["negative"]
-        if positive["status"] != "ok" or negative["status"] != "ok":
-            continue
-        valid_pairs += 1
-        positive_tree = positive["tree"]
-        negative_tree = negative["tree"]
-        positive_input = (
-            positive_tree["graph_nodes_postorder"],
-            positive_tree["graph_edges"],
-        )
-        negative_input = (
-            negative_tree["graph_nodes_postorder"],
-            negative_tree["graph_edges"],
-        )
-        if positive_input == negative_input:
-            identical_model_inputs += 1
-        if (
-            positive_tree["graph_node_count"] == 1
-            and negative_tree["graph_node_count"] == 1
-        ):
-            both_one_node += 1
-    return {
-        "valid_pairs": valid_pairs,
-        "identical_model_inputs": identical_model_inputs,
-        "both_one_node": both_one_node,
-    }
-
-
-def load_lcot_data() -> tuple[dict[str, Any], set[Path]]:
-    summaries: dict[str, dict[str, Any]] = {}
-    collisions: dict[str, dict[str, int]] = {}
-    sources: set[Path] = set()
-    for config, _ in CONFIGS:
-        summary_path = (
-            EXPERIMENT_ROOT
-            / "exp_lcot2tree_trace_pairs"
-            / f"summary_{config}.json"
-        )
-        tree_path = (
-            EXPERIMENT_ROOT
-            / "exp_lcot2tree_trace_pairs"
-            / f"trees_{config}.jsonl"
-        )
-        summaries[config] = read_json(summary_path)
-        collisions[config] = count_lcot_collisions(tree_path)
-        sources.update({summary_path, tree_path})
-    return {"summaries": summaries, "collisions": collisions}, sources
-
-
-def make_lcot_figure(
-    output_dir: Path,
-) -> tuple[list[Path], dict[str, Any], set[Path], dict[str, Any]]:
-    data, sources = load_lcot_data()
-    summaries = data["summaries"]
-    collisions = data["collisions"]
-
-    fig = plt.figure(figsize=(7.0, 3.45))
-    grid = fig.add_gridspec(1, 3, width_ratios=(1.45, 1.05, 1.15), wspace=0.43)
-    ax_a = fig.add_subplot(grid[0, 0])
-    ax_b = fig.add_subplot(grid[0, 1])
-    ax_c = fig.add_subplot(grid[0, 2])
-
-    readers = ("length-only", "format5", "gatv2")
-    reader_labels = ("Length-only", "Format5", "GATv2")
-    offsets = (-0.20, 0.0, 0.20)
-    base_y = np.arange(len(CONFIGS))
-    gat_seed_values: dict[str, list[float]] = {}
-    for reader, reader_label, offset in zip(readers, reader_labels, offsets):
-        for dataset_index, (config, _) in enumerate(CONFIGS):
-            overall = summaries[config]["overall"]
-            if reader == "gatv2":
-                gat = overall["reader_metrics"]["gatv2"]
-                value = gat["strict_pairwise_accuracy_across_seeds"]["sample_mean"]
-                interval = gat[
-                    "bootstrap_of_seed_mean_strict_pairwise_accuracy"
-                ]["ci95"]
-                seeds = overall["gatv2_seed_variability"]["values"]
-                gat_seed_values[config] = seeds
-                y_values = np.full(len(seeds), dataset_index + offset)
-                ax_a.scatter(
-                    seeds,
-                    y_values,
-                    s=11,
-                    facecolors="white",
-                    edgecolors=COLORS["teal"],
-                    linewidths=0.7,
-                    zorder=2,
-                )
-            else:
-                value, interval = metric_ordering(summaries[config], reader)
-            ax_a.errorbar(
-                value,
-                dataset_index + offset,
-                xerr=confidence_error(value, interval),
-                fmt="s" if reader == "gatv2" else "o",
-                color=READER_COLORS[reader],
-                markersize=4,
-                capsize=1.8,
-                linewidth=0.9,
-                label=reader_label if dataset_index == 0 else None,
-                zorder=3,
-            )
-    ax_a.axvline(0.5, color=COLORS["ink"], linestyle="--", linewidth=0.75)
-    ax_a.set_xlim(0.0, 0.73)
-    ax_a.set_yticks(base_y, [label for _, label in CONFIGS])
-    ax_a.invert_yaxis()
-    ax_a.set_xlabel("Strict paired ranking")
-    ax_a.set_title("Graph-reader gains do not transfer", pad=5)
-    ax_a.legend(
-        loc="lower center",
-        bbox_to_anchor=(0.5, -0.27),
-        ncol=3,
-        frameon=False,
-        columnspacing=0.9,
-        handletextpad=0.4,
-    )
-    style_axis(ax_a, "x")
-    panel_label(ax_a, "A", x=-0.12)
-
-    labels = [label for _, label in CONFIGS]
-    collision_rates = []
-    tie_rates = []
-    collision_counts = []
-    for config, _ in CONFIGS:
-        valid = collisions[config]["valid_pairs"]
-        identical = collisions[config]["identical_model_inputs"]
-        collision_rates.append(identical / valid)
-        collision_counts.append((identical, valid))
-        seed42 = summaries[config]["overall"]["reader_metrics"]["gatv2"][
-            "by_seed"
-        ]["42"]
-        tie_rates.append(seed42["ordering"]["tie_rate"])
-    bars = ax_b.bar(
-        np.arange(len(CONFIGS)),
-        collision_rates,
-        color=COLORS["purple"],
-        alpha=0.82,
-        width=0.62,
-        label="Identical GAT input",
-    )
-    ax_b.scatter(
-        np.arange(len(CONFIGS)),
-        tie_rates,
-        marker="D",
-        s=19,
-        color=COLORS["gold"],
-        edgecolor="white",
-        linewidth=0.5,
-        zorder=3,
-        label="Score collisions",
-    )
-    for bar, (count, total), rate in zip(bars, collision_counts, collision_rates):
-        if rate > 0.12:
-            ax_b.text(
-                bar.get_x() + bar.get_width() / 2,
-                rate / 2,
-                f"{count:,}/{total:,}",
-                ha="center",
-                va="center",
-                fontsize=6.1,
-                color="white",
-                fontweight="bold",
-                rotation=90,
-            )
-    ax_b.set_ylim(0, 1.04)
-    ax_b.set_xticks(np.arange(len(CONFIGS)), labels, rotation=24, ha="right")
-    ax_b.set_ylabel("Fraction of valid pairs")
-    ax_b.set_title("Input collisions force equal scores", pad=5)
-    ax_b.legend(
-        loc="lower center",
-        bbox_to_anchor=(0.5, -0.35),
-        frameon=False,
-        ncol=1,
-    )
-    style_axis(ax_b, "y")
-    panel_label(ax_b, "B", x=-0.18)
-
-    token_millions = []
-    response_thousands = []
-    cost_rows = []
-    for config, label in CONFIGS:
-        construction = summaries[config]["overall"]["construction"]
-        tokens = construction["api_usage"]["total_tokens"]
-        responses = construction["api_response_count"]
-        token_millions.append(tokens / 1e6)
-        response_thousands.append(responses / 1e3)
-        cost_rows.append(
-            {
-                "config": config,
-                "label": label,
-                "responses": responses,
-                "tokens": tokens,
-                "estimated_cost_cny": construction["estimated_cost_cny"],
-            }
-        )
-    y_cost = np.arange(len(CONFIGS))
-    bars = ax_c.barh(y_cost, token_millions, color=COLORS["teal"], height=0.58)
-    for bar, calls in zip(bars, response_thousands):
-        ax_c.text(
-            bar.get_width() + 3.5,
-            bar.get_y() + bar.get_height() / 2,
-            f"{calls:.1f}k calls",
-            va="center",
-            fontsize=6.7,
-        )
-    ax_c.set_xlim(0, max(token_millions) * 1.30)
-    ax_c.set_yticks(y_cost, labels)
-    ax_c.invert_yaxis()
-    ax_c.set_xlabel("Annotator tokens (millions)")
-    ax_c.set_title("Cost is paid before graph training", pad=5)
-    style_axis(ax_c, "x")
-    panel_label(ax_c, "C", x=-0.16)
-
-    total_responses = sum(row["responses"] for row in cost_rows)
-    total_tokens = sum(row["tokens"] for row in cost_rows)
-    total_cost = sum(row["estimated_cost_cny"] for row in cost_rows)
-    outputs, output_metadata = save_figure(
-        fig, "lcot2tree_readout_collision_cost", output_dir
-    )
-    reader_stats: dict[str, Any] = {}
-    for config, _ in CONFIGS:
-        overall = summaries[config]["overall"]
-        reader_stats[config] = {
-            "selected_pairs": overall["selected_pair_count"],
-            "valid_pairs": overall["valid_pair_count"],
-            "length-only": {
-                "accuracy": metric_ordering(summaries[config], "length-only")[0],
-                "ci95": metric_ordering(summaries[config], "length-only")[1],
-            },
-            "format5": {
-                "accuracy": metric_ordering(summaries[config], "format5")[0],
-                "ci95": metric_ordering(summaries[config], "format5")[1],
-            },
-            "gatv2": {
-                "seed_mean": overall["reader_metrics"]["gatv2"][
-                    "strict_pairwise_accuracy_across_seeds"
-                ]["sample_mean"],
-                "seed_std": overall["reader_metrics"]["gatv2"][
-                    "strict_pairwise_accuracy_across_seeds"
-                ]["sample_std"],
-                "problem_bootstrap_ci95": overall["reader_metrics"]["gatv2"][
-                    "bootstrap_of_seed_mean_strict_pairwise_accuracy"
-                ]["ci95"],
-                "seed_values": gat_seed_values[config],
-            },
-            "collisions": collisions[config],
-        }
-    stats = {
-        "readers": reader_stats,
-        "cost_by_config": cost_rows,
-        "cost_total": {
-            "responses": total_responses,
-            "tokens": total_tokens,
-            "estimated_cost_cny": total_cost,
-        },
     }
     return outputs, output_metadata, sources, stats
 
@@ -1398,20 +924,20 @@ def make_trend_figure(
 
     # Legend box: milestone pins and audited-method dots
     ax.add_patch(FancyBboxPatch(
-        (-0.64, 27.8), 4.05, 8.0, boxstyle="round,pad=0,rounding_size=0.12",
+        (-0.55, 27.8), 3.95, 8.0, boxstyle="round,pad=0,rounding_size=0.12",
         linewidth=0.8, edgecolor="#C9D6E8", facecolor="white", zorder=4,
     ))
-    ax.plot([-0.4], [33.8], marker="D", markersize=3.0, zorder=5,
+    ax.plot([-0.3], [33.8], marker="D", markersize=3.0, zorder=5,
             markerfacecolor="white", markeredgecolor=TREND_SLATE,
             markeredgewidth=0.8)
-    ax.text(-0.16, 33.8, "context milestones (not counted)", ha="left",
-            va="center", fontsize=6.2, color=TREND_SLATE, zorder=5)
-    for offset, color in ((-0.56, TREND_MAGENTA), (-0.4, TREND_AMBER),
-                          (-0.24, TREND_GREEN)):
+    for offset, color in ((-0.3, TREND_MAGENTA), (-0.14, TREND_AMBER),
+                          (0.02, TREND_GREEN)):
         ax.plot([offset], [29.9], marker="o", markersize=3.4, zorder=5,
                 markerfacecolor=color, markeredgecolor="white",
                 markeredgewidth=0.7)
-    ax.text(-0.02, 29.9, "methods audited in this paper", ha="left",
+    ax.text(-0.1, 33.8, "context milestones (not counted)", ha="left",
+            va="center", fontsize=6.2, color=TREND_SLATE, zorder=5)
+    ax.text(0.22, 29.9, "methods audited in this paper", ha="left",
             va="center", fontsize=6.2, color=TREND_SLATE, zorder=5)
 
     # Context milestones: staircase event stems with baseline pins
@@ -1481,8 +1007,6 @@ def make_trend_figure(
 
 
 def validate_statistics(statistics: dict[str, Any]) -> None:
-    if "dataset" in statistics:
-        assert statistics["dataset"]["total_selected_groups"] == 6554
     if "margins" in statistics:
         margins = statistics["margins"]
         observed_counts = [
@@ -1518,16 +1042,6 @@ def validate_statistics(statistics: dict[str, Any]) -> None:
     if "tda" in statistics:
         assert len(statistics["tda"]["heatmap_features"]) == 8
         assert np.asarray(statistics["tda"]["heatmap_spearman"]).shape == (8, 4)
-    if "lcot" in statistics:
-        lcot = statistics["lcot"]
-        assert lcot["cost_total"]["responses"] == 494493
-        assert lcot["cost_total"]["tokens"] == 489924557
-        assert lcot["readers"]["acemath-mixed"]["collisions"][
-            "identical_model_inputs"
-        ] == 1699
-        assert lcot["readers"]["general-agentbench"]["collisions"][
-            "identical_model_inputs"
-        ] == 336
     if "trend" in statistics:
         trend = statistics["trend"]
         assert trend["total"] == TREND_TOTAL
@@ -1548,7 +1062,6 @@ def main() -> None:
     args = parse_args()
     apply_style()
     builders = {
-        "dataset": make_dataset_figure,
         "margins": make_margin_distribution_figure,
         "sarl": make_sarl_figure,
         "tda": make_tda_figure,
