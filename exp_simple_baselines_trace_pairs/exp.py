@@ -39,15 +39,10 @@ SUPPORTED_SUBSETS = (
 RANDOM_SEED = 42
 N_SPLITS = 5
 GROUP_BATCH_SIZE = 8
-OUTPUT_DIR = Path(
-    os.environ.get(
-        "SIMPLE_BASELINES_OUTPUT_DIR",
-        str(
-            Path(__file__).resolve().parents[1]
-            / "experiment_outputs"
-            / "exp_simple_baselines_trace_pairs"
-        ),
-    )
+OUTPUT_DIR = (
+    Path(__file__).resolve().parents[1]
+    / "experiment_outputs"
+    / "exp_simple_baselines_trace_pairs"
 )
 
 LENGTH_ONLY_FEATURES = ("reasoning_token_count",)

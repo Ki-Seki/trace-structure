@@ -450,17 +450,6 @@ def parse_args() -> argparse.Namespace:
         description="Build and upload deterministic General AgentBench trace pairs."
     )
     parser.add_argument("--local-only", action="store_true", help="Write local Parquet only.")
-    parser.add_argument(
-        "--pair-salt",
-        default=PAIR_SALT,
-        help="Override the trace-selection salt (pair resampling only).",
-    )
-    parser.add_argument(
-        "--output-root",
-        type=Path,
-        default=None,
-        help="Override the outputs directory (implies --local-only semantics).",
-    )
     parser.add_argument("--smoke", action="store_true", help="Build 30 local smoke-test groups.")
     parser.add_argument("--workers", type=int, default=min(5, os.cpu_count() or 1))
     parser.add_argument("--max-groups", type=int, default=MAX_GROUPS)
@@ -474,13 +463,7 @@ def main() -> None:
     if not token:
         raise RuntimeError("AgentBench is gated; set HF_TOKEN in the environment.")
     limit = SMOKE_GROUPS if args.smoke else args.max_groups
-    global PAIR_SALT
-    if args.pair_salt != PAIR_SALT:
-        if not args.local_only:
-            raise RuntimeError("--pair-salt requires --local-only")
-        PAIR_SALT = args.pair_salt
-    output_root = args.output_root or (SCRIPT_DIR / "outputs")
-    output = output_root / CONFIG_NAME / ("smoke.parquet" if args.smoke else "train.parquet")
+    output = SCRIPT_DIR / "outputs" / CONFIG_NAME / ("smoke.parquet" if args.smoke else "train.parquet")
     database_path = SCRIPT_DIR / ".cache" / f"{CONFIG_NAME}{'-smoke' if args.smoke else ''}.sqlite"
     connection = open_database(database_path)
     stats = {"rows_seen": 0, "native_binary_rows": 0, "eligible_groups": 0}

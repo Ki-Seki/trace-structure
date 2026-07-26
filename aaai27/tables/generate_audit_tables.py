@@ -90,7 +90,6 @@ def parse_args() -> argparse.Namespace:
             "attrition",
             "prm800k-substitution",
             "unified-audit",
-            "pair-resampling",
         ),
         help="Table family to generate.",
     )
@@ -975,50 +974,6 @@ def make_unified_audit_table(output_dir: Path) -> tuple[Path, set[Path]]:
     return path, {SUPPLEMENTARY_PATH, *lcot_sources}
 
 
-RESAMPLING_METHOD_ORDER = ("SARL", "TDA28", "Length-only", "Length4", "Format5")
-
-
-def make_pair_resampling_table(output_dir: Path) -> tuple[Path | None, set[Path]]:
-    summary_path = EXPERIMENT_ROOT / "exp_pair_resampling" / "summary.json"
-    if not summary_path.exists():
-        print(f"Skipping pair-resampling table; missing {summary_path}")
-        return None, set()
-    summary = read_json(summary_path)
-    salts = ["v1", *summary["definitions"]["salts"].keys()]
-    salts = list(dict.fromkeys(salts))
-    lines = [
-        GENERATED_HEADER,
-        "\\begin{tabular}{llccccc}",
-        "\\toprule",
-        "\\textbf{Config} & \\textbf{Salt} & "
-        + " & ".join(f"\\textbf{{{m}}}" for m in RESAMPLING_METHOD_ORDER)
-        + " \\\\",
-        "\\midrule",
-    ]
-    for subset in SUBSETS:
-        for salt in salts:
-            values = summary["pair_acc"][salt][subset]
-            cells = " & ".join(
-                f"{100 * values[m]:.1f}" for m in RESAMPLING_METHOD_ORDER
-            )
-            label = SUBSET_LABELS[subset] if salt == salts[0] else ""
-            lines.append(f"{label} & {salt} & {cells} \\\\")
-        agreements = ", ".join(
-            f"{tag}: {summary['rank_stability'][subset][tag]['pairwise_agreement']:.2f}"
-            for tag in summary["rank_stability"][subset]
-        )
-        lines.append(
-            "\\multicolumn{7}{@{}l}{\\scriptsize pairwise-order agreement vs "
-            f"v1 --- {agreements}}} \\\\"
-        )
-        lines.append("\\midrule")
-    lines[-1] = "\\bottomrule"
-    lines.append("\\end{tabular}")
-    fragment = output_dir / "table_pair_resampling.tex"
-    fragment.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return fragment, {summary_path}
-
-
 def main() -> None:
     args = parse_args()
     builders = {
@@ -1026,7 +981,6 @@ def main() -> None:
         "attrition": make_attrition_table,
         "prm800k-substitution": make_prm800k_substitution_table,
         "unified-audit": make_unified_audit_table,
-        "pair-resampling": make_pair_resampling_table,
     }
     selected = list(builders) if args.table == "all" else [args.table]
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -1037,8 +991,6 @@ def main() -> None:
         sources.update(compute_supplementary_summary())
     for name in selected:
         path, table_sources = builders[name](args.output_dir)
-        if path is None:
-            continue
         outputs.append(path)
         sources.update(table_sources)
         print(f"Generated {name}: {path.name}")

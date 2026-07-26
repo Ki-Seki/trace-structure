@@ -6,7 +6,6 @@ import argparse
 import gc
 import json
 import math
-import os
 import re
 import time
 from datetime import datetime, timezone
@@ -39,16 +38,10 @@ EMBEDDING_BATCH_SIZE = 16
 GROUP_BATCH_SIZE = 8
 EMBEDDING_EXECUTION_VERSION = "cross_trace_batch_v2_adaptive_oom"
 SEGMENTATION_VERSION = "sarl_markers_v1_with_full_text_fallback"
-DATASET_SNAPSHOT_ENV = "REASONING_TRACE_PAIRS_SNAPSHOT"
-OUTPUT_DIR = Path(
-    os.environ.get(
-        "SARL_TRACE_PAIRS_OUTPUT_DIR",
-        str(
-            Path(__file__).resolve().parents[1]
-            / "experiment_outputs"
-            / "exp_sarl_trace_pairs"
-        ),
-    )
+OUTPUT_DIR = (
+    Path(__file__).resolve().parents[1]
+    / "experiment_outputs"
+    / "exp_sarl_trace_pairs"
 )
 
 _THINK_PATTERNS = (
@@ -516,11 +509,6 @@ def fixed_run_signature(subset: str) -> dict[str, Any]:
         "embedding_batch_size": EMBEDDING_BATCH_SIZE,
         "group_batch_size": GROUP_BATCH_SIZE,
         "embedding_execution_version": EMBEDDING_EXECUTION_VERSION,
-        **(
-            {"dataset_snapshot": str(Path(snapshot).expanduser().resolve())}
-            if (snapshot := os.environ.get(DATASET_SNAPSHOT_ENV))
-            else {}
-        ),
     }
 
 
@@ -601,28 +589,13 @@ def create_result_records(
 
 
 def load_selected_groups(subset: str, max_groups: int) -> Dataset:
-    snapshot_value = os.environ.get(DATASET_SNAPSHOT_ENV)
-    if snapshot_value:
-        snapshot = Path(snapshot_value).expanduser().resolve()
-        data_files = sorted((snapshot / subset).glob("*.parquet"))
-        if not data_files:
-            raise FileNotFoundError(
-                f"No Parquet files found for {subset} under {snapshot}"
-            )
-        print(f"Using {len(data_files)} local Parquet file(s) from {snapshot}")
-        dataset = load_dataset(
-            "parquet",
-            data_files={"train": [str(p) for p in data_files]},
-            split="train",
-        )
-    else:
-        print(f"Loading {DATASET_ID} config={subset} revision={DATASET_REVISION}")
-        dataset = load_dataset(
-            DATASET_ID,
-            subset,
-            split="train",
-            revision=DATASET_REVISION,
-        )
+    print(f"Loading {DATASET_ID} config={subset} revision={DATASET_REVISION}")
+    dataset = load_dataset(
+        DATASET_ID,
+        subset,
+        split="train",
+        revision=DATASET_REVISION,
+    )
     selected = select_groups(dataset, max_groups)
     print(f"Selected {len(selected):,} of {len(dataset):,} groups")
     return selected
