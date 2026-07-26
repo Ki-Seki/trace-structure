@@ -142,19 +142,6 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def panel_label(ax: plt.Axes, label: str, x: float = -0.12, y: float = 1.06) -> None:
-    ax.text(
-        x,
-        y,
-        label,
-        transform=ax.transAxes,
-        fontsize=9.5,
-        fontweight="bold",
-        va="bottom",
-        ha="left",
-    )
-
-
 def style_axis(ax: plt.Axes, axis: str = "x") -> None:
     ax.grid(axis=axis, color=COLORS["grid"], linewidth=0.55, alpha=0.8)
     ax.set_axisbelow(True)
@@ -189,18 +176,6 @@ def save_figure(
         for path in outputs
     }
     return outputs, metadata
-
-
-def confidence_error(value: float, interval: list[float]) -> np.ndarray:
-    return np.array([[value - interval[0]], [interval[1] - value]])
-
-
-def metric_ordering(summary: dict[str, Any], reader: str) -> tuple[float, list[float]]:
-    metric = summary["overall"]["reader_metrics"][reader]
-    return (
-        metric["ordering"]["strict_pairwise_accuracy"],
-        metric["bootstrap"]["strict_pairwise_accuracy"]["ci95"],
-    )
 
 
 def _store_unique_score(

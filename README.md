@@ -1,8 +1,6 @@
 # trace-structure
 
-Audit code, paired trace benchmark tooling, and paper source for
-*Post-Hoc Reasoning Trace Structures Do Not Reliably Measure Reasoning
-Quality*.
+Audit code and paired trace benchmark tooling for *Post-Hoc Reasoning Trace Structures Do Not Reliably Measure Reasoning Quality*.
 
 ## Layout
 
@@ -17,18 +15,7 @@ Quality*.
 | `exp_simple_baselines_trace_pairs/` | Length-only / Length4 / Format5 OLS baselines |
 | `exp_embed_mean_trace_pairs/` | Mean-pooled MPNet step-embedding probe (mid-cost content reference) |
 | `exp_tda_alignment/` | Reproduces The-Shape-of-Reasoning's Smith-Waterman alignment objective on OpenR1 and tests alignment itself as a correctness proxy |
-| `AuthorKit27/tables/generate_audit_tables.py` | Computes the supplementary statistics (ordering decompositions, conditional win rates, coverage attrition, collapse-determinism checks) from `experiment_outputs/` and renders every paper table, including the main unified audit matrix |
-| `trace_structure_trend/` | Literature-trend figure and the reviewed paper list |
-| `AuthorKit27/` | Paper LaTeX source (official AAAI-27 Author Kit), figures, generated tables, supplementary document, reproducibility checklist |
-
-## Environment
-
-```bash
-uv sync            # creates .venv from uv.lock
-```
-
-Experiments assume a CUDA GPU for embedding/GAT training and use
-`.venv/bin/python` via each folder's `run.sh` (tmux-wrapped, resume-safe).
+| `trace_structure_trend/` | Reviewed paper list, inclusion criteria, and corpus validation behind the literature-trend figure |
 
 ## Restoring experiment outputs from Hugging Face
 
@@ -68,22 +55,11 @@ bash exp_<name>/run.sh        # starts a tmux session; see printed log path
 API-backed runs need credentials in the environment: the LCoT2Tree
 build uses `DEEPSEEK_API_KEY`.
 
-## Regenerating paper tables and figures
-
-Two generators under `AuthorKit27/` produce every figure and table the
-manuscript includes; each writes a manifest with input/output hashes.
-The tables generator also owns the supplementary statistics: it reads the
-published `experiment_outputs/exp_supplementary_stats/supplementary_stats.json`
-when present and recomputes it from the raw per-pair results (a few minutes
-of bootstrapping, plus the collapse-determinism assertions) when the file is
-missing or `--recompute` is passed.
+## Validating the literature-trend corpus
 
 ```bash
-python AuthorKit27/tables/generate_audit_tables.py    # writes AuthorKit27/tables/*.tex
-python AuthorKit27/figures/generate_statistical_figures.py
+python trace_structure_trend/generate_trace_structure_trend.py --check
 ```
 
-The paper (`AuthorKit27/AnonymousSubmission2027.tex`) compiles with pdfLaTeX
-(`latexmk -pdf AnonymousSubmission2027`), as required by AAAI; the separate
-supplementary PDF is `AuthorKit27/SupplementaryDocument.tex`. The draft is
-not yet trimmed to the 7-page content budget.
+Checks the reviewed paper list against the inclusion protocol and refreshes
+its manifest (criteria, counts, and input hashes).

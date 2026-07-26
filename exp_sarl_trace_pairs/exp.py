@@ -420,13 +420,6 @@ def score_trace_batch(
     )
 
 
-def score_trace(
-    trace: dict[str, str], embedder: SentenceTransformer
-) -> dict[str, Any]:
-    trace_results, _ = score_trace_batch([trace], embedder)
-    return trace_results[0]
-
-
 def validate_dataset_row(row: dict[str, Any]) -> None:
     required = {
         "schema_version",

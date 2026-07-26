@@ -18,3 +18,7 @@ __pycache__/
 *.out
 *.xdv
 *.synctex.gz
+
+# Conference code supplement archive (built by make zip)
+code_supplement.zip
+.code_supplement_stage/

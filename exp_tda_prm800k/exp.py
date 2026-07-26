@@ -139,7 +139,7 @@ RESULT_PATH = OUTPUT_DIR / "results.jsonl"
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=\.)\s+")
 _WORD_RE = re.compile(r"[A-Za-z]+|\d+|\\[A-Za-z]+")
 _FINAL_RE = re.compile(
-    r"final answer|the answer is|therefore,? the answer|答案是|最终答案",
+    r"final answer|the answer is|therefore,? the answer|\u7b54\u6848\u662f|\u6700\u7ec8\u7b54\u6848",
     re.IGNORECASE,
 )
 _BOXED_RE = re.compile(r"\\boxed\s*\{")

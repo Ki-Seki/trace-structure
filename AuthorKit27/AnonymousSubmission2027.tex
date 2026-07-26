@@ -1,8 +1,5 @@
-% TODO: check that all released code is English-only
 % TODO: manually re-verify every number in the text against the generated tables / experiment outputs
-% TODO: prune irrelevant content from the code release
 % TODO: re-read the English paper twice before submission
-% TODO: align reference numbering between the main paper and the supplementary document
 
 \documentclass[letterpaper]{article} % DO NOT CHANGE THIS
 \usepackage[submission]{aaai2027}  % DO NOT CHANGE THIS
@@ -18,22 +15,22 @@
 \frenchspacing  % DO NOT CHANGE THIS
 %
 % These are recommended to typeset algorithms but not required. See the subsubsection on algorithms. Remove them if you don't have algorithms in your paper.
-\usepackage{algorithm}
-\usepackage{algorithmic}
+% \usepackage{algorithm}
+% \usepackage{algorithmic}
 
 %
 % These are recommended to typeset listings but not required. See the subsubsection on listing. Remove this block if you don't have listings in your paper.
-\usepackage{newfloat}
-\usepackage{listings}
-\DeclareCaptionStyle{ruled}{labelfont=normalfont,labelsep=colon,strut=off} % DO NOT CHANGE THIS
-\lstset{%
-	basicstyle={\footnotesize\ttfamily},% footnotesize acceptable for monospace
-	numbers=left,numberstyle=\footnotesize,xleftmargin=2em,% show line numbers, remove this entire line if you don't want the numbers.
-	aboveskip=0pt,belowskip=0pt,%
-	showstringspaces=false,tabsize=2,breaklines=true}
-\floatstyle{ruled}
-\newfloat{listing}{tb}{lst}{}
-\floatname{listing}{Listing}
+% \usepackage{newfloat}
+% \usepackage{listings}
+% \DeclareCaptionStyle{ruled}{labelfont=normalfont,labelsep=colon,strut=off} % DO NOT CHANGE THIS
+% \lstset{%
+% 	basicstyle={\footnotesize\ttfamily},% footnotesize acceptable for monospace
+% 	numbers=left,numberstyle=\footnotesize,xleftmargin=2em,% show line numbers, remove this entire line if you don't want the numbers.
+% 	aboveskip=0pt,belowskip=0pt,%
+% 	showstringspaces=false,tabsize=2,breaklines=true}
+% \floatstyle{ruled}
+% \newfloat{listing}{tb}{lst}{}
+% \floatname{listing}{Listing}
 
 %
 % Recommended for better-looking tables
@@ -254,7 +251,7 @@ For the $i$-th group, let $S_i^+$ and $S_i^-$ be the structural readout scores o
 Score collisions primarily expose the resolution of a structural readout. PairAcc counts collisions as failures, so on its own it cannot distinguish ``wrong direction'' from ``insufficient resolution''; CondWin measures direction on the non-collision pairs alone, so the two failure modes can be localized separately.
 
 \subsection{Statistical Protocol}
-All proportion metrics are bootstrapped 5,000 times at the level of whole problem groups, and we report bootstrap mean $\pm$ bootstrap standard deviation. TDA, LCoT2Tree, and the full-cohort simple baselines require training; every trained reader targets the native binary correctness labels and uses five-fold \texttt{StratifiedGroupKFold} grouped by \texttt{problem\_id}, so that all positive and negative traces of a problem appear in the same test fold. Every out-of-fold (OOF) score is produced by a model that never saw that problem. GATv2, the graph-attention-network reader used by LCoT2Tree, additionally runs five random seeds; the tables first average seed-level metrics and then apply the same problem bootstrap to measure sampling variation---the sample standard deviation across the five seeds is 0.27--0.95 percentage points. Full settings are available in the open-source code repository.
+All proportion metrics are bootstrapped 5,000 times at the level of whole problem groups, and we report bootstrap mean $\pm$ bootstrap standard deviation. TDA, LCoT2Tree, and the full-cohort simple baselines require training; every trained reader targets the native binary correctness labels and uses five-fold \texttt{StratifiedGroupKFold} grouped by \texttt{problem\_id}, so that all positive and negative traces of a problem appear in the same test fold. Every out-of-fold (OOF) score is produced by a model that never saw that problem. GATv2, the graph-attention-network reader used by LCoT2Tree, additionally runs five random seeds; the tables first average seed-level metrics and then apply the same problem bootstrap to measure sampling variation---the sample standard deviation across the five seeds is 0.27--0.95 percentage points. Full settings are available in the code repository.
 
 \subsection{Simple Baselines}
 

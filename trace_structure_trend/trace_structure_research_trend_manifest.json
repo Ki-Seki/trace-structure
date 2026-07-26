@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.0",
+  "schema_version": "2.1",
   "cutoff": "2026-06-30",
   "corpus_definition": "Original studies in which an already generated natural-language reasoning trace, or its step-aligned representation, is a primary object of post-hoc structural, semantic, or trajectory-level analysis.",
   "categories": {
@@ -146,6 +146,7 @@
       "role": "historical milestone"
     }
   ],
+  "figure_rendering": "AuthorKit27/figures/generate_statistical_figures.py (trend figure); output hashes are recorded in statistical_figures_manifest.json",
   "inputs": {
     "trace_structure_trend_data.csv": {
       "bytes": 118452,
@@ -154,16 +155,6 @@
     "trace_paper_candidate_pool.csv": {
       "bytes": 3893814,
       "sha256": "08a57ab85d0c0e4c3bba0664c2dc90f684cd53a0f7a19e70458c46c848a6b275"
-    }
-  },
-  "outputs": {
-    "trace_structure_research_trend.pdf": {
-      "bytes": 17615,
-      "sha256": "04d0165b62b93b3e8030dbddea361305845974501388f35272e8dfded9600f1e"
-    },
-    "trace_structure_research_trend.png": {
-      "bytes": 55164,
-      "sha256": "07ed7a980a6453fbf4ab4271b7793d20d6294e1d5246e8f527e3eddf1e886ac6"
     }
   }
 }
