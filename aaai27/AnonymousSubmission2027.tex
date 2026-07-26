@@ -3,6 +3,7 @@
 % TODO：重画数据小图
 % TODO：翻译为英文，按照偏aiii学术的文采来翻译。翻译后检查所有的aconym，看看是否首次全称了。翻译时后验翻译成后处理，post-hoc之类的。
 % TODO：查看所有代码，看看是否都为英文的了
+% TODO：删除所有字符底纹，以及所有字体确定为黑色
 % TODO：手动检查所有数据是否有复制粘贴错误
 % TODO：删除下代码中的不相关的内容
 % TODO：重新阅读两遍英文的论文
@@ -48,10 +49,6 @@
 大型推理模型生成的长 reasoning trace 为研究模型行为提供了自然对象。近期工作逐渐把自由产生的reasoning trace文本转换成 transition graph、persistent topology 或 semantic tree等结构化对象，并用所得结构奖励训练模型、预测轨迹质量或解释错误。然而，能够构造结构并不意味着该结构测量了 reasoning quality；切分、表示和标注还可能丢失任务相关差异并引入显著成本。本文对 SARL、The Shape of Reasoning 和 LCoT2Tree 开展配对效度审计，在数学、代码和通用 agent 任务上构造 6,554 个同任务、同来源的正误 pairs。结果显示：SARL 的严格正向排序率随领域在 32.1\%--53.1\% 之间变化，在 PRM800K 局部替换中产生 95.75\% 的分数碰撞，且非碰撞样本上的方向也不具备跨域一致性；TDA 特征与 step 数高度耦合，在步数匹配的受控局部替换上退化到机会水平，且未形成相对廉价基线的跨领域稳定优势；LCoT2Tree 在 AceMath 和 agent 轨迹上分别产生 95.8\% 与 81.6\% 的相同 GAT 输入，该塌缩由官方确定性切分规则在任何标注调用之前决定、与标注器强弱无关，同时全流程消耗 489.9M annotator tokens。三个案例分别定位了后验结构管线中不同的失效环节：结构构造可能抹去差异，结构读出可能造成碰撞或错误方向，而连续且可区分的分数仍可能缺少外部效度。因此，在把 post-hoc trace structure 用作 reward、质量代理或解释之前，必须分别验证其方向性、分辨率、相对廉价参照的跨域优势及完整成本。在该领域快速扩张之际，图的复杂性不应被默认视为效度证据。
 \end{abstract}
 
-% \begin{links}
-%     \link{Code}{https://anonymous.4open.science/r/trace-structure/}
-% \end{links}
-
 \begin{figure}[t]
     \centering
     \includegraphics[width=\columnwidth]{figures/trace_structure_research_trend.pdf}
@@ -69,14 +66,14 @@ Chain-of-Thought（CoT）使语言模型显式展开中间计算\cite{wei2022cha
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\textwidth]{figures/pipeline.pdf}
-    \caption{三类结构化范式的共同入口与不同读出。}
+    \caption{三类结构化范式的共同入口、不同读出与失效定位。底部为共同管线：原始轨迹 $T$ 切分为单元 $U$，编码为表示 $H$，构造为结构对象 $Z$，读出为分数 $S$，最终与真实标签 $Y$ 对照；三个徽章标出各方法失效的环节——LCoT2Tree 失效于切分（$T{\to}U$），SARL 失效于读出（$Z{\to}S$），TDA 失效于外部效度（$S{\leftrightarrow}Y$）。}
     \label{fig:pipeline}
 \end{figure*}
 
 已有工作通常把自由文本转换成 latent graph、persistent topology 或 semantic tree等 \cite{wang2024understandingreasoningabilitylanguage,minegishi2025topologyreasoningunderstandinglarge,tan2025shapereasoningtopologicalanalysis,jiang-etal-2025-makes,wang2026sarloptimizingpathreasoning}。
 这些方法的原始目标可能不相同，但都经历一条相似管线：切分长文本，表示局部片段，构造节点与边，再将复杂对象读出为标量或预测，如图\ref{fig:pipeline}所示。这里隐藏着一个关键跳跃：\emph{能够构图，不等于该图测量了 reasoning quality。} 自由文本trace没有天然给出稳定的 step、dependency 或 function label；每一次切分、embedding、聚类和标注都可能压缩任务信息、放大风格因素，并产生额外成本。举一个现实的例子，比如“Let’s denote the slope as $m$. However, vertical lines might need separate consideration. Alternatively, we can write $l$ in parametric form.” 如果按照标点符号可能划分为三个步骤；而如果按discourse marker，\texttt{Alternatively} 切分，则可能只得到两个步骤。用昂贵的模型或人工来进行切分也难以形成agreement。
 
-本文审计三种复杂度逐步增加的代表性范式：SARL 的无训练 transition-graph 标量 reward\cite{wang2026sarloptimizingpathreasoning}、The Shape of Reasoning 的监督式 persistent-homology reader\cite{tan2025shapereasoningtopologicalanalysis}，以及 LCoT2Tree 的语言模型语义树加图神经网络\cite{jiang-etal-2025-makes}——一条从无训练标量到昂贵语义中介的复杂度阶梯，管线细节见各审计小节。我们将看到，三种方法的失效恰好落在这条共同管线的三个不同环节——结构构造、标量读出与外部效度——这一定位构成本文的组织主线。
+本文审计三种复杂度逐步增加的代表性范式：SARL 的无训练 transition-graph 标量 reward\cite{wang2026sarloptimizingpathreasoning}、The Shape of Reasoning 的监督式 persistent-homology reader\cite{tan2025shapereasoningtopologicalanalysis}，以及 LCoT2Tree 的语言模型语义树加图神经网络\cite{jiang-etal-2025-makes}——一条从无训练标量到昂贵语义中介的复杂度阶梯，管线细节见各审计小节。我们将看到，三种方法的失效恰好落在这条共同管线的三个不同环节——结构构造、标量读出与外部效度（图~\ref{fig:pipeline} 底部的失效定位条）——这一定位构成本文的组织主线。
 
 我们的核心实验原则很简单：如果一个结构分数要判断轨迹质量，就应在同一道题、同一来源下把正确轨迹排在错误轨迹之前；如果结构特征要支持预测，就应在未见问题上超过无需结构化的廉价特征，例如长度等简单的trace上的特征统计值；如果引入更强标注器和 reader，则其收益还应与构造成本相称。为此，我们以确定性规则构建了覆盖数学、代码与 agent 轨迹的 6,554 个同题正误 pairs，并用 PRM800K 构造 2,000 个同前缀局部替换 pairs 作受控敏感性检验。
 
@@ -108,7 +105,7 @@ Reasoning Paths Aggregation 是最早的尝试从推理轨迹中挖掘图结构�
 
 \section{Auditing Structural Proxies}
 
-本文以三篇典型代表性工作为审计对象，图~\ref{fig:pipeline} 概括了它们的实际处理流程。三种方法的原始目标不同，但都把 trace 的后验结构读出解释为回答质量信号；各方法的具体审计问题由其原始用途直接给出，在对应小节分别陈述。我们在完整评测池上建立统一的无结构简单基线，使三种方法可在同一廉价参照系中被阅读。所有复现均严格按照官方论文与官方代码进行 best-effort 字节级对齐：数据集、模型与官方实现以固定 revision/commit 锚定，每条结果记录携带可校验的 run signature，完整锚点对照与运行环境见补充材料表~A1。我们不复现各方法的原始训练目标——本审计检验的是``结构读出可作质量信号''这一解释所需的必要条件。
+本文以三篇典型代表性工作为审计对象，图~\ref{fig:pipeline} 概括了它们的实际处理流程与失效定位。三种方法的原始目标不同，但都把 trace 的后验结构读出解释为回答质量信号；各方法的具体审计问题由其原始用途直接给出，在对应小节分别陈述。我们在完整评测池上建立统一的无结构简单基线，使三种方法可在同一廉价参照系中被阅读。所有复现均严格按照官方论文与官方代码进行 best-effort 字节级对齐：数据集、模型与官方实现以固定 revision/commit 锚定，每条结果记录携带可校验的 run signature，完整锚点对照与运行环境见补充材料表~A1。我们不复现各方法的原始训练目标——本审计检验的是``结构读出可作质量信号''这一解释所需的必要条件。
 
 \subsection{数据集。}
 我们验证这些方法主要用到四个开源的数据集，如图~\ref{fig:dataset-overview}所示。OpenR1-Math 提供经验证的数学方面的deepseek r1模型 generated traces\cite{openr1math220k}；AceMath-RewardBench 覆盖多来源数学题上八个模型的traces\cite{liu2025acemath}；OpenCodeReasoning-II 提供带执行通过率的竞争编程轨迹\cite{ahmad2025opencodereasoning}；General AgentBench 覆盖 search、coding、reasoning 与 tool-use 的多轮 agent trajectories\cite{li2026generalagentbench}。我们只使用数据中原生、确定的二值标签，不把连续 reward 另行阈值化。每个任务固定选择一条 positive 与一条 negative trace。前三个配置各取 2,000 组；General AgentBench 的全部合格集合仅存在 554 组，因此总共 6,554 组。
@@ -243,14 +240,7 @@ cardinality 依赖还预言了一个可检验的推论：一旦控制住轨迹�
 
 \subsection{失效发生在后验结构管线的不同环节}
 
-尽管原始用途不同，后验轨迹结构方法通常可以抽象为一条共同管线：
-\[
-T \xrightarrow{\text{segmentation}} U
-\xrightarrow{\text{representation}} H
-\xrightarrow{\text{structuralization}} Z
-\xrightarrow{\text{readout}} S,
-\]
-其中 $T$ 为原始轨迹、$U$ 为切分单元、$H$ 为表示、$Z$ 为结构对象、$S$ 为读出分数。管线能输出 $S$ 不代表 $S$ 获得了任务含义：还需以真实标签 $Y$ 检验方向与分辨率，并以廉价基线 $B$ 检验相对有效性。本文的三个案例并非重复同一种负结果，而是恰好卡在三个不同环节：LCoT2Tree 卡在最前端的\emph{结构构造}（$Z_i^+=Z_i^-$ 在任何标注调用之前即由确定性切分决定），SARL 卡在\emph{标量读出}（图不同而分数相同，非碰撞方向亦不一致），TDA 卡在末端的\emph{外部效度}（分数可分但与正误无关）。
+尽管原始用途不同，后验轨迹结构方法都可抽象为同一条管线 $T\!\to\!U\!\to\!H\!\to\!Z\!\to\!S$（见图~\ref{fig:pipeline} 底部的失效定位条及图注中的符号定义）。管线能输出 $S$ 不代表 $S$ 获得了任务含义：还需以真实标签 $Y$ 检验方向与分辨率，并以廉价基线 $B$ 检验相对有效性。本文的三个案例并非重复同一种负结果，而是恰好卡在三个不同环节：LCoT2Tree 卡在最前端的\emph{结构构造}（$Z_i^+=Z_i^-$ 在任何标注调用之前即由确定性切分决定），SARL 卡在\emph{标量读出}（图不同而分数相同，非碰撞方向亦不一致），TDA 卡在末端的\emph{外部效度}（分数可分但与正误无关）。
 
 这一定位揭示了结构研究中三个容易混淆的问题：结构化映射是否保留了正负轨迹的差异，结构读出是否进一步压缩或扭曲这些差异，以及最终排序是否具有正确方向并优于廉价参照。结构复杂度的增加可能通过其中一项检查，却仍在后一项失败；仅报告最终预测性能无法定位失效在哪一环节。
 
