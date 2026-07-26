@@ -38,7 +38,7 @@
 \maketitle
 
 \begin{abstract}
-大型推理模型生成的长 reasoning trace 为研究模型行为提供了自然对象。近期工作逐渐把自由产生的reasoning trace文本转换成 transition graph、persistent topology 或 semantic tree等结构化对象，并用所得结构奖励训练模型、预测轨迹质量或解释错误。然而，能够构造结构并不意味着该结构测量了 reasoning quality；切分、表示和标注还可能丢失任务相关差异并引入显著成本。本文对 SARL、The Shape of Reasoning 和 LCoT2Tree 开展配对效度审计，在数学、代码和通用 agent 任务上构造 6,554 个同任务、同来源的正误 pairs。结果显示：SARL 的严格正向排序率随领域在 32.1\%--53.1\% 之间变化，在 PRM800K 局部替换中产生 95.75\% 的分数碰撞，且非碰撞样本上的方向也不具备跨域一致性；TDA 特征与 step 数高度耦合，在步数匹配的受控局部替换上退化到机会水平，且未形成相对廉价基线的跨领域稳定优势；LCoT2Tree 在 AceMath 和 agent 轨迹上分别产生 95.8\% 与 81.6\% 的相同 GAT 输入，该塌缩由官方确定性切分规则在任何标注调用之前决定、与标注器强弱无关，同时全流程消耗 489.9M annotator tokens。三个案例分别定位了后验结构管线中不同的失效环节：结构构造可能抹去差异，结构读出可能造成碰撞或错误方向，而连续且可区分的分数仍可能缺少外部效度。因此，在把 post-hoc trace structure 用作 reward、质量代理或解释之前，必须分别验证其方向性、分辨率、相对廉价参照的跨域优势及完整成本。在该领域快速扩张之际，图的复杂性不应被默认视为效度证据。
+大型推理模型生成的长 reasoning trace 为研究模型行为提供了自然对象。近期工作逐渐把自由产生的reasoning trace文本转换成 transition graph、persistent topology 或 semantic tree等结构化对象，并用所得结构奖励训练模型、预测轨迹质量或解释错误。然而，能够构造结构并不意味着该结构测量了 reasoning quality；切分、表示和标注还可能丢失任务相关差异并引入显著成本。本文对 SARL、The Shape of Reasoning 和 LCoT2Tree 开展配对效度审计，在数学、代码和通用 agent 任务上构造 6,554 个同任务、同来源的正误 pairs。结果显示：SARL 的严格正向排序率随领域在 32.1\%--53.1\% 之间变化，在 PRM800K 局部替换中产生 95.75\% 的分数碰撞，且非碰撞样本上的方向也不具备跨域一致性；TDA 特征与 step 数高度耦合，在步数匹配的受控局部替换上退化到机会水平，且未形成相对廉价基线的跨领域稳定优势——其原文 alignment 目标可复现，但该目标本身几乎不携带 correctness 信息（AUC 0.52）；LCoT2Tree 在 AceMath 和 agent 轨迹上分别产生 95.8\% 与 81.6\% 的相同 GAT 输入，该塌缩由官方确定性切分规则在任何标注调用之前决定、与标注器强弱无关，同时全流程消耗 489.9M annotator tokens。三个案例分别定位了后验结构管线中不同的失效环节：结构构造可能抹去差异，结构读出可能造成碰撞或错误方向，而连续且可区分的分数仍可能缺少外部效度。因此，在把 post-hoc trace structure 用作 reward、质量代理或解释之前，必须分别验证其方向性、分辨率、相对廉价参照的跨域优势及完整成本。在该领域快速扩张之际，图的复杂性不应被默认视为效度证据。
 \end{abstract}
 
 \begin{figure}[t]
@@ -65,33 +65,33 @@ Chain-of-Thought（CoT）使语言模型显式展开中间计算\cite{wei2022cha
 已有工作通常把自由文本转换成 latent graph、persistent topology 或 semantic tree等 \cite{wang2024understandingreasoningabilitylanguage,minegishi2025topologyreasoningunderstandinglarge,tan2025shapereasoningtopologicalanalysis,jiang-etal-2025-makes,wang2026sarloptimizingpathreasoning}。
 这些方法的原始目标可能不相同，但都经历一条相似管线：切分长文本，表示局部片段，构造节点与边，再将复杂对象读出为标量或预测，如图\ref{fig:pipeline}所示。这里隐藏着一个关键跳跃：\emph{能够构图，不等于该图测量了 reasoning quality。} 自由文本trace没有天然给出稳定的 step、dependency 或 function label；每一次切分、embedding、聚类和标注都可能压缩任务信息、放大风格因素，并产生额外成本。举一个现实的例子，比如“Let’s denote the slope as $m$. However, vertical lines might need separate consideration. Alternatively, we can write $l$ in parametric form.” 如果按照标点符号可能划分为三个步骤；而如果按discourse marker，\texttt{Alternatively} 切分，则可能只得到两个步骤。用昂贵的模型或人工来进行切分也难以形成agreement。
 
-本文审计三种复杂度逐步增加的代表性范式：SARL 的无训练 transition-graph 标量 reward\cite{wang2026sarloptimizingpathreasoning}、The Shape of Reasoning 的监督式 persistent-homology reader\cite{tan2025shapereasoningtopologicalanalysis}，以及 LCoT2Tree 的语言模型语义树加图神经网络\cite{jiang-etal-2025-makes}——一条从无训练标量到昂贵语义中介的复杂度阶梯，管线细节见各审计小节。我们将看到，三种方法的失效恰好落在这条共同管线的三个不同环节——结构构造、标量读出与外部效度（图~\ref{fig:pipeline} 底部的失效定位条）——这一定位构成本文的组织主线。
+本文审计三种复杂度逐步增加的代表性范式：SARL 的无训练 transition-graph 标量 reward\cite{wang2026sarloptimizingpathreasoning}、The Shape of Reasoning 的监督式 persistent-homology reader\cite{tan2025shapereasoningtopologicalanalysis}，以及 LCoT2Tree 的语言模型语义树加图神经网络\cite{jiang-etal-2025-makes}——一条从无训练标量到昂贵语义中介的复杂度阶梯，管线细节见各审计小节。我们将看到，三种方法的失效恰好落在这条共同管线的三个不同环节——结构构造、标量读出与外部效度（图~\ref{fig:pipeline} 底部的失效定位条）。
 
 我们的核心实验原则很简单：如果一个结构分数要判断轨迹质量，就应在同一道题、同一来源下把正确轨迹排在错误轨迹之前；如果结构特征要支持预测，就应在未见问题上超过无需结构化的廉价特征，例如长度等简单的trace上的特征统计值；如果引入更强标注器和 reader，则其收益还应与构造成本相称。为此，我们以确定性规则构建了覆盖数学、代码与 agent 轨迹的 6,554 个同题正误 pairs，并用 PRM800K 构造 2,000 个同前缀局部替换 pairs 作受控敏感性检验。
 
 本文的贡献如下：
 
 \begin{itemize}
-    \item 我们从公开数据集构建了包含数学，代码和agent方面的总计6,554 个正误reasoning trace pairs，并公开了相应的准确复现代码，和实验中间结果。这些数据可以成为后续相关工作的benchmarking提供便利。
-    \item 我们用这些数据对一些典型的reasoning结构化工作进行了审计：从 SARL、TDA 和 LCoT2Tree 三种方法各自的原始用途出发，设计了方向性与非碰撞条件方向、受控局部替换、廉价基线与增量效度对照、确定性环节定位、覆盖损耗以及完整成本统计等审计实验。
+    \item 我们从公开数据集构建了覆盖数学、代码和 agent 的共 6,554 个正误 reasoning trace pairs，并公开准确复现代码与实验中间结果，可为后续相关工作的 benchmarking 提供便利。
+    \item 我们用这些数据对一些典型的reasoning结构化工作进行了审计：从 SARL、TDA 和 LCoT2Tree 三种方法各自的原始用途出发，设计了方向性与非碰撞条件方向、受控局部替换、原目标复现与代理链检验、廉价基线／内容参照与增量效度对照、确定性环节定位、覆盖损耗以及完整成本统计等审计实验。
     \item 我们识别出 reward 分辨率、topological cardinality 和昂贵语义中介三类风险，并发现post-hoc trace结构的复杂性不能替代与目标用途直接对应的效度证据；同时给出具有明确节点与边语义的正面边界例子，为后续相关研究提供经验和理论建议。
 \end{itemize}
 
 \section{相关工作}
 
 \paragraph{reasoning trace 结构化}
-Reasoning Paths Aggregation 是最早的尝试从推理轨迹中挖掘图结构的工作，它将 cumulative-prefix hidden states 聚类成 latent reasoning graph，并通过随机游走合成训练路径\cite{wang2024understandingreasoningabilitylanguage}；Topology of Reasoning 则把 segment hidden states 聚类并研究模型级 graph properties\cite{minegishi2025topologyreasoningunderstandinglarge}，但并没有直接用这些graph properties进行下游的预测或者优化。从The Shape of Reasoning工作开始，它开始使用从 step point cloud 提取 persistent-homology summaries来试图预测trace的结构是否能表达一些关于推理结果正确与否的信号\cite{tan2025shapereasoningtopologicalanalysis}；LCoT2Tree 用语言模型构造 typed tree 并训练 GNN 模型来预测 correctness\cite{jiang-etal-2025-makes}，而SARL 更是将这种预测信息用于下游的RL训练，它奖励每条 response 的 small-world topology\cite{wang2026sarloptimizingpathreasoning}。其他工作还从失败分支统计和最短有效依赖路径构造不同的 trace graph 读出\cite{feng2025effectivereasoning,li2026cotjudger}。这些方法的目标不同，但都需要回答一个共同问题：结构读出究竟提供了什么超出原文本和简单统计的可验证信息？
+Reasoning Paths Aggregation 是最早的尝试从推理轨迹中挖掘图结构的工作，它将 cumulative-prefix hidden states 聚类成 latent reasoning graph，并通过随机游走合成训练路径\cite{wang2024understandingreasoningabilitylanguage}；Topology of Reasoning 则把 segment hidden states 聚类并研究模型级 graph properties\cite{minegishi2025topologyreasoningunderstandinglarge}，但并没有直接用这些graph properties进行下游的预测或者优化。从 The Shape of Reasoning 开始，这类工作尝试用 step point cloud 的 persistent-homology summaries 预测推理结果正确与否的信号\cite{tan2025shapereasoningtopologicalanalysis}；LCoT2Tree 用语言模型构造 typed tree 并训练 GNN 模型来预测 correctness\cite{jiang-etal-2025-makes}，而SARL 更是将这种预测信息用于下游的RL训练，它奖励每条 response 的 small-world topology\cite{wang2026sarloptimizingpathreasoning}。其他工作还从失败分支统计和最短有效依赖路径构造不同的 trace graph 读出\cite{feng2025effectivereasoning,li2026cotjudger}。这些方法的目标不同，但都需要回答一个共同问题：结构读出究竟提供了什么超出原文本和简单统计的可验证信息？
 
 \paragraph{文本结构不等于决策机制。}
 文本层面结构并不自动具有计算因果含义。ReasoningFlow 将长轨迹标注成 discourse DAG，却发现 language-level discourse relation 与 mechanistic causal dependency 并不一致\cite{lee2026reasoningflowdiscoursestructuresunderstanding}；从棋类 CoT 抽取 search tree 的研究也发现，文本中出现深层节点并不意味着最终动作使用了同等深度的规划\cite{chen2026extractingsearchtreesllm}。围绕这一差异，已有工作分别检验 CoT 对隐含 hints 的忠实揭示和句子的反事实作用\cite{chen2025reasoningmodels,bogdan2025thoughtanchors}。这些工作考察“文本结构是否反映模型机制”，本文考察一个类似的问题：文本层面的推理结构既然可能不代表实际的模型推理行为，那它是否还能像诸多论文所设想的那样代表推理质量？
 
 \paragraph{边界明确的结构。}
-本文的结论不覆盖节点和边由任务语义直接锚定的场景。比如，Graph of Verification \cite{fang2025graphverification} 以任务特定的 atomic claim 及 verification prerequisite 构造 DAG，这些任务比如如数字三角形的自然分层、ProcessBench\cite{zheng-etal-2025-processbench}天然的段落划分；KisMATH 从可解析数学表达式建立 causal CoT graph 并配合干预\cite{saha2025kismath}；Graph Reasoning Paradigm 要求模型显式输出 node ID 与 parent ID\cite{liu2026graphreasoning}；Reasoning DAG Probing 在具有 gold proof DAG 的任务上检验 hidden state 中的已知深度与距离\cite{zhong2026chainsdags}。VeriCoT 将自然语言步骤映射为一阶逻辑论证，使部分依赖与有效性检查可以机械执行\cite{feng2025vericot}。这些工作的特征是，结构并非post-hoc挖掘出来的，而是天然生成的。当结构边界由可执行规则、显式 schema 或 gold dependency 给定时，研究问题与举证链条都更清晰。
+本文的结论不覆盖节点和边由任务语义直接锚定的场景。比如，Graph of Verification \cite{fang2025graphverification} 以任务特定的 atomic claim 及 verification prerequisite 构造 DAG，这些任务比如数字三角形的自然分层、ProcessBench\cite{zheng-etal-2025-processbench}天然的段落划分；KisMATH 从可解析数学表达式建立 causal CoT graph 并配合干预\cite{saha2025kismath}；Graph Reasoning Paradigm 要求模型显式输出 node ID 与 parent ID\cite{liu2026graphreasoning}；Reasoning DAG Probing 在具有 gold proof DAG 的任务上检验 hidden state 中的已知深度与距离\cite{zhong2026chainsdags}。VeriCoT 将自然语言步骤映射为一阶逻辑论证，使部分依赖与有效性检查可以机械执行\cite{feng2025vericot}。这些工作的特征是，结构并非post-hoc挖掘出来的，而是天然生成的。当结构边界由可执行规则、显式 schema 或 gold dependency 给定时，研究问题与举证链条都更清晰。
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=\columnwidth]{figures/dataset.pdf}
-    \caption{trace-pair dataset}
+    \caption{Trace-Pair Dataset}
     \label{fig:dataset-overview}
 \end{figure}
 
@@ -100,13 +100,13 @@ Reasoning Paths Aggregation 是最早的尝试从推理轨迹中挖掘图结构�
 本文以三篇典型代表性工作为审计对象，图~\ref{fig:pipeline} 概括了它们的实际处理流程与失效定位。三种方法的原始目标不同，但都把 trace 的后验结构读出解释为回答质量信号；各方法的具体审计问题由其原始用途直接给出，在对应小节分别陈述。我们在完整评测池上建立统一的无结构简单基线，使三种方法可在同一廉价参照系中被阅读。所有复现均严格按照官方论文与官方代码进行 best-effort 字节级对齐：数据集、模型与官方实现以固定 revision/commit 锚定，每条结果记录携带可校验的 run signature，完整锚点对照与运行环境见补充材料表~A1。我们不复现各方法的原始训练目标——本审计检验的是``结构读出可作质量信号''这一解释所需的必要条件。
 
 \subsection{数据集。}
-我们验证这些方法主要用到四个开源的数据集，如图~\ref{fig:dataset-overview}所示。OpenR1-Math 提供经验证的数学方面的deepseek r1模型 generated traces\cite{openr1math220k}；AceMath-RewardBench 覆盖多来源数学题上八个模型的traces\cite{liu2025acemath}；OpenCodeReasoning-II 提供带执行通过率的竞争编程轨迹\cite{ahmad2025opencodereasoning}；General AgentBench 覆盖 search、coding、reasoning 与 tool-use 的多轮 agent trajectories\cite{li2026generalagentbench}。我们只使用数据中原生、确定的二值标签，不把连续 reward 另行阈值化。每个任务固定选择一条 positive 与一条 negative trace。前三个配置各取 2,000 组；General AgentBench 的全部合格集合仅存在 554 组，因此总共 6,554 组。
+我们验证这些方法主要用到四个开源的数据集，如图~\ref{fig:dataset-overview}所示。OpenR1-Math 提供经验证的 DeepSeek-R1 数学解题 traces\cite{openr1math220k}；AceMath-RewardBench 覆盖多来源数学题上八个模型的traces\cite{liu2025acemath}；OpenCodeReasoning-II 提供带执行通过率的竞争编程轨迹\cite{ahmad2025opencodereasoning}；General AgentBench 覆盖 search、coding、reasoning 与 tool-use 的多轮 agent trajectories\cite{li2026generalagentbench}。我们只使用数据中原生、确定的二值标签，不把连续 reward 另行阈值化。每个任务固定选择一条 positive 与一条 negative trace。前三个配置各取 2,000 组；General AgentBench 的全部合格集合仅存在 554 组，因此总共 6,554 组。
 
 整条轨迹的正误差异可能同时混合多种内容变化，为此我们另用 OpenAI 的 PRM800K phase-2 人工 step 标签\cite{lightman2023verify} 以同样的确定性规则构造 2,000 个受控局部替换 pair：同一道题、同一 chosen prefix、同一个 step 位置，只替换最后的 $+1$ 或 $-1$ candidate，使两条轨迹仅相差一个 step 的局部正确性。该配置用于对 SARL 与 TDA 做局部敏感性审计。
 
 \subsection{指标。}
 
-对第 $i$ 个 group，令 $S_i^+$ 与 $S_i^-$ 分别为正确和错误轨迹的graph score读出分数。本文的主指标是同组严格排序率与结构不同但分数相同的碰撞率，并以非碰撞条件胜率作为配套诊断：
+对第 $i$ 个 group，令 $S_i^+$ 与 $S_i^-$ 分别为正确和错误轨迹的结构读出分数。本文的主指标是同组严格排序率与结构不同但分数相同的碰撞率，并以非碰撞条件胜率作为配套诊断：
 \begin{equation}
 \begin{aligned}
 \mathrm{PairAcc}&=\frac{1}{N}\sum_{i=1}^{N}\mathbb{I}[S_i^+>S_i^-],\\
@@ -117,11 +117,11 @@ Reasoning Paths Aggregation 是最早的尝试从推理轨迹中挖掘图结构�
 score collision 主要用于暴露结构读出的分辨率。PairAcc 把碰撞计为失败，因此单看它无法区分``方向错误''与``分辨率不足''；CondWin 在非碰撞对上单独度量方向，使这两类失效可以分开定位。
 
 \subsection{统计原则。}
-所有比例指标均以完整 problem group 为单位进行 5,000 次 bootstrap，并报告 bootstrap mean $\pm$ bootstrap standard deviation。TDA、LCoT2Tree 与 full-cohort simple baselines 需要训练；所有训练型 reader 均以原生二值 correctness 标签为目标，采用五折 \texttt{StratifiedGroupKFold}，以 \texttt{problem\_id} 分组，使同一问题的所有正负轨迹只出现在同一 test fold。每条 OOF score 都由未见过该问题的模型产生。GATv2 额外运行五个随机种子；表中先对 seed-level 指标取均值，再用相同的 problem bootstrap 衡量数据抽样变化，五个 seed 的 sample standard deviation 为 0.27--0.95 个百分点。具体设置相关代码在开源代码仓库中可找到。
+所有比例指标均以完整 problem group 为单位进行 5,000 次 bootstrap，并报告 bootstrap mean $\pm$ bootstrap standard deviation。TDA、LCoT2Tree 与 full-cohort simple baselines 需要训练；所有训练型 reader 均以原生二值 correctness 标签为目标，采用五折 \texttt{StratifiedGroupKFold}，以 \texttt{problem\_id} 分组，使同一问题的所有正负轨迹只出现在同一 test fold。每条 OOF score 都由未见过该问题的模型产生。GATv2 额外运行五个随机种子；表中先对 seed-level 指标取均值，再用相同的 problem bootstrap 衡量数据抽样变化，五个 seed 的 sample standard deviation 为 0.27--0.95 个百分点。完整设置见开源代码仓库。
 
 \subsection{简单基线。}
 
-我们在每个数据配置统一选中的完整 cohort 上训练三类固定 OLS readers，这些baseline 不依赖 embedding、图构造或生成式标注。Length-only 仅使用 Qwen tokenizer 计算的 reasoning token count；Length4 使用 reasoning 字符数、词数、固定切分规则下的 step 数和平均 step 字符数；Format5 使用 final cue 位置、boxed 位置、word entropy、unique-word ratio 和 trigram repetition。三者都在相同的五折 grouped OOF 中训练，scaler 只在 training fold 拟合。此外我们加入一个中等成本的内容参照 Embed-mean：对官方切分的 steps 做 MPNet 嵌入取均值，接同协议的线性 probe——它不构造任何结构，直接度量轨迹内容携带多少可线性读出的正误信号，用于区分``任务本身低信号''与``结构化丢失了信号''。
+我们在每个数据配置统一选中的完整 cohort 上训练三类固定 OLS readers，这些 baseline 不依赖 embedding、图构造或生成式标注。Length-only 仅使用 Qwen tokenizer 计算的 reasoning token count；Length4 使用 reasoning 字符数、词数、固定切分规则下的 step 数和平均 step 字符数；Format5 使用 final cue 位置、boxed 位置、word entropy、unique-word ratio 和 trigram repetition。三者都在相同的五折 grouped OOF 中训练，scaler 只在 training fold 拟合。此外我们加入一个中等成本的内容参照 Embed-mean：对官方切分的 steps 做 MPNet 嵌入取均值，接同协议的线性 probe——它不构造任何结构，直接度量轨迹内容携带多少可线性读出的正误信号，用于区分``任务本身低信号''与``结构化丢失了信号''。
 
 表~\ref{tab:unified-audit} 将三个案例的方法专属结果、有效样本覆盖、诊断与成本放入同一坐标系，并在最后给出 full-cohort simple baselines 作为共同数据集参照。比例指标统一报告 5,000 次 problem bootstrap 的均值与标准差。
 
@@ -158,7 +158,7 @@ S_{\mathrm{SARL}}(G)=\frac{1}{2}C(G)+\frac{1}{1+L(G)}.
 
 \subsection{局部替换揭示离散碰撞}
 
-在 PRM800K 的 2,000 个受控替换 pair 上，我们检验结构奖励能否响应单个 step 的局部正确性变化。结果是：仅 40 个 positive candidate 得分更高，45 个 negative candidate 得分更高，其余 1,915 个完全同分；即使只看这 85 个非碰撞 pair，条件胜率也仅为 47.1\%（sign test $p=0.66$），方向与随机无异。该现象不是经验巧合，而是构造必然。\textbf{Observation.} 当 $2\le n\le 8$ 时 $k=2$；KMeans 的两个簇非空，而同时含两种簇标签的序列必存在相邻跨簇转移，故 $G$ 恒为二节点单边图，$C=0$、$L=1$，$S_{\mathrm{SARL}}\equiv 0.5$，与 step 内容无关（该恒等式在全部数据上经机器逐条验证）。本组 1,513 个 pair 的正负图均落在该恒定区域；剩余 487 个 pair 中仍有 402 个同分。
+在 PRM800K 的 2,000 个受控替换 pair 上，我们检验结构奖励能否响应单个 step 的局部正确性变化。结果：仅 40 个 positive candidate 得分更高，45 个 negative candidate 得分更高，其余 1,915 个完全同分；即使只看这 85 个非碰撞 pair，条件胜率也仅为 47.1\%（sign test $p=0.66$），方向与随机无异。该现象不是经验巧合，而是构造必然。\textbf{Observation.} 当 $2\le n\le 8$ 时 $k=2$；KMeans 的两个簇非空，而同时含两种簇标签的序列必存在相邻跨簇转移，故 $G$ 恒为二节点单边图，$C=0$、$L=1$，$S_{\mathrm{SARL}}\equiv 0.5$，与 step 内容无关（该恒等式在全部数据上经机器逐条验证）。本组 1,513 个 pair 的正负图均落在该恒定区域；剩余 487 个 pair 中仍有 402 个同分。
 
 \begin{figure}[t]
     \centering
@@ -173,7 +173,7 @@ prefix curve 提供了第二个诊断。2,000 条 chosen trajectories 共形成 
 
 \section{TDA：拓扑摘要受轨迹规模支配且未稳定优于廉价基线}
 
-另一类典型的工作是将 reasoning steps 映射为语义点云，再以 persistent homology 描述其多尺度结构\cite{li2025understandingcottda,zhang2026tdarc}。以The Shape of Reasoning为例，它先清理轨迹中的数学分隔符与反斜线，逐行处理文本，再在句点后的空白处切成 steps，由 MPNet\cite{song2020mpnet} 将steps编码为 point cloud；随后构造 Vietoris--Rips filtration，从 $H_0/H_1$ persistence diagrams、Betti curves 与 persistence landscapes 中提取特征\cite{edelsbrunner2010computational,bubenik2015statistical}。最后用 OLS 预测轨迹与专家解答之间的 Smith--Waterman local alignment\cite{smith1981identification}，并把该 alignment 作为自动 trace-quality signal。既然 alignment 被用于代表解题轨迹与 gold solution 的一致程度，它潜在地蕴含 correctness 代理假设。我们先在 OpenR1 上按原文口径复现该目标（step 级 MPNet 嵌入的余弦匹配 Smith--Waterman，gap 罚 $\gamma{=}0.5$，结论对 $\gamma\in\{0.25,1.0\}$ 稳健）：TDA28 特征在未见问题上确实可预测 alignment（OOF Spearman $\rho=0.31$），原文的正向结论得以复现；然而 alignment 本身几乎不携带 correctness 信息——正确与错误轨迹的平均 alignment 仅相差 0.008（0.397 对 0.390），其区分同题正误的 PairAcc 为 54.4\% $\pm$ 1.1，pooled AUC 仅 0.52。代理链条在原方法自己的目标处即已断裂。本文因此直接用 correctness labels 检验两个问题：TDA features 是否在未见问题上正确排序同题正负轨迹；相较无需 embedding 的固定廉价 readers，是否形成跨域稳定优势。后一问题做两种对比：TDA28 作为单独 reader，以及把 TDA28 拼接到 Format5 之上、在同一分组 OOF 协议下训练的组合 reader——组合 reader 相对 Format5 单独的 PairAcc 变化即增量效度。
+另一类典型的工作是将 reasoning steps 映射为语义点云，再以 persistent homology 描述其多尺度结构\cite{li2025understandingcottda,zhang2026tdarc}。以 The Shape of Reasoning 为例，它先清理轨迹中的数学分隔符与反斜线，逐行处理文本，再在句点后的空白处切成 steps，由 MPNet\cite{song2020mpnet} 将 steps 编码为 point cloud；随后构造 Vietoris--Rips filtration，从 $H_0/H_1$ persistence diagrams、Betti curves 与 persistence landscapes 中提取特征\cite{edelsbrunner2010computational,bubenik2015statistical}。最后用 OLS 预测轨迹与专家解答之间的 Smith--Waterman local alignment\cite{smith1981identification}，并把该 alignment 作为自动 trace-quality signal。既然 alignment 被用于代表解题轨迹与 gold solution 的一致程度，它潜在地蕴含 correctness 代理假设。我们先在 OpenR1 上按原文口径复现该目标（step 级 MPNet 嵌入的余弦匹配 Smith--Waterman，gap 罚 $\gamma{=}0.5$，结论对 $\gamma\in\{0.25,1.0\}$ 稳健）：TDA28 特征在未见问题上确实可预测 alignment（OOF Spearman $\rho=0.31$），原文的正向结论得以复现；然而 alignment 本身几乎不携带 correctness 信息——正确与错误轨迹的平均 alignment 仅相差 0.008（0.397 对 0.390），其区分同题正误的 PairAcc 为 54.4\% $\pm$ 1.1，pooled AUC 仅 0.52。代理链条在原方法自己的目标处即已断裂。本文因此直接用 correctness labels 检验两个问题：TDA features 是否在未见问题上正确排序同题正负轨迹；相较无需 embedding 的固定廉价 readers，是否形成跨域稳定优势。后一问题做两种对比：TDA28 作为单独 reader，以及把 TDA28 拼接到 Format5 之上、在同一分组 OOF 协议下训练的组合 reader——组合 reader 相对 Format5 单独的 PairAcc 变化即增量效度。
 
 \subsection{相对廉价基线的优势未跨域保持}
 
@@ -192,7 +192,7 @@ prefix curve 提供了第二个诊断。2,000 条 chosen trajectories 共形成 
 
 图~\ref{fig:tda-cardinality} 显示，这种 cardinality coupling 不只出现在一个计数特征。\texttt{h0\_count} 与 step count 的 Spearman $\rho$ 在四个配置上均大于 0.994；$H_0$ entropy、total lifetime，以及多项 $H_1$ summaries 也普遍高度相关。
 
-结果并不要求断言所有 TDA 信息都等于长度；它指出更直接的效度问题：reader 可以利用 point-cloud cardinality 及其派生量，但这些量在四个领域中没有稳定地转化为相对固定廉价 readers 的同题排序优势。
+结果并不要求断言所有 TDA 信息都等于长度；它指出更直接的效度问题：reader 可以利用 point-cloud cardinality 及其派生量，但这些量在四个领域中没有稳定地转化为相对无结构参照的同题排序优势。
 
 \subsection{受控局部替换将拓扑读出压至机会水平}
 
@@ -214,13 +214,13 @@ cardinality 依赖还预言了一个可检验的推论：一旦控制住轨迹�
 
 \subsection{更强 reader 无法恢复已经丢失的信息}
 
-表~\ref{tab:unified-audit} 的 LCoT2Tree 分组与图~\ref{fig:paired-margins} 给出两条强度不同的证据线。\emph{域内证据}：OpenR1 与 OpenCode 属于原文宣称的 long-CoT 适用域，GATv2 PairAcc 分别为 60.6\% 与 58.7\%，与 Length-only 接近且未稳定超过 Format5——这直接挑战该方法在其宣称域内的读出价值。\emph{域外证据}：AceMath 短轨迹与 AgentBench 多轮轨迹在设计域之外，GATv2 分别降至 2.3\% 与 8.9\%，并产生 95.8\% 与 81.6\% score collisions（条件化后 CondWin 为 54.9\% 与 48.2\%，方向亦不一致）——这一线批评的不是域内性能，而是方法缺少适用域守卫、在域外静默退化而非显式拒绝。
+表~\ref{tab:unified-audit} 的 LCoT2Tree 分组与图~\ref{fig:paired-margins} 给出两条强度不同的证据线。\emph{域内证据}：OpenR1 与 OpenCode 属于原文宣称的 long-CoT 适用域，GATv2 PairAcc 分别为 60.6\% 与 58.7\%，与 Length-only 接近且未稳定超过 Format5——这直接挑战该方法在其宣称域内的读出价值。\emph{域外证据}：AceMath 短轨迹与 AgentBench 多轮轨迹在设计域之外，GATv2 分别降至 2.3\% 与 8.9\%，并产生 95.8\% 与 81.6\% score collisions（条件化后 CondWin 为 54.9\% 与 48.2\%，方向亦不一致）——后者批评的不是域内性能，而是方法缺少适用域守卫：在域外静默退化而非显式拒绝。
 
 我们进一步逐字段比较 GAT 的实际输入，即 postorder nodes、五维 node features 与 signed edges。AceMath 的 1,773 个 valid pairs 中有 1,699 个正负输入完全相同；General AgentBench 为 336/412。每一次 exact input collision 都对应双方被压缩为一节点树，并且恰好产生相同的 prediction score。OpenR1 只有 9 个此类 pair，OpenCode 为 0。这说明跨域崩溃并非首先发生在 GAT 优化阶段，而是语义中介已经把不同标签的轨迹映射成相同可访问表示；任何确定性 reader 对相同输入都无法严格排序。
 
 \subsection{塌缩由确定性切分决定，与标注器无关}
 
-一个自然的反驳是：塌缩也许只反映标注器不够强。逐条核对表明并非如此。四个配置中每一个 exact input collision 都恰好对应双方轨迹被\emph{规则式} thought 切分压成单一 thought（AceMath 1,699/1,699、AgentBench 336/336、OpenR1 9/9、OpenCode 0/0，无一例外）；而单 thought 轨迹的树必然只含根节点，其五维特征恒为 $[0,0,0,0,1]$、无任何边。也就是说，信息在管线的第一步——官方确定性切分规则——就已经丢失，此时尚未发起任何标注调用，换用任意强度的标注器都无法改变结果。AceMath 与 AgentBench 的有效轨迹的 thought 数中位数均为 1（OpenR1 为 44、OpenCode 为 49）：面向 long CoT 设计的切分规则在缺少 discourse markers 的短轨迹和多轮 agent 轨迹上并不会显式报错，而是静默退化为常量表示。这既解释了塌缩的机制，也暴露了该方法缺少适用域守卫的问题。
+一个自然的反驳是：塌缩也许只反映标注器不够强。逐条核对表明并非如此。四个配置中每一个 exact input collision 都恰好对应双方轨迹被\emph{规则式} thought 切分压成单一 thought（AceMath 1,699/1,699、AgentBench 336/336、OpenR1 9/9、OpenCode 0/0，无一例外）；而单 thought 轨迹的树必然只含根节点，其五维特征恒为 $[0,0,0,0,1]$、无任何边。也就是说，信息在管线的第一步——官方确定性切分规则——就已经丢失，此时尚未发起任何标注调用，换用任意强度的标注器都无法改变结果。AceMath 与 AgentBench 有效轨迹的 thought 数中位数均为 1（OpenR1 为 44、OpenCode 为 49）：面向 long CoT 设计的切分规则在缺少 discourse markers 的短轨迹和多轮 agent 轨迹上并不会显式报错，而是静默退化为常量表示。这既解释了塌缩的机制，也暴露了该方法缺少适用域守卫的问题。
 
 \subsection{语义标注的成本与其单独读出不相称}
 
@@ -256,7 +256,7 @@ cardinality 依赖还预言了一个可检验的推论：一旦控制住轨迹�
 
 \section{结论}
 
-分析长 reasoning trace 的组织结构是自然且重要的方向，但自由文本本身并不会自动提供节点、边和图分数。三种复杂度逐步增加的方法分别暴露出离散结构奖励可能缺乏局部正误分辨率、拓扑特征与 step cardinality 耦合且没有稳定优于廉价基线、以及语义丰富的 reasoning tree 又可能付出高昂构造成本却形成较弱的单独读出。共同结果不是“图没有价值”，而是“图的存在和复杂性本身不是效度证据”。后续工作应在把结构用于训练、评价或解释之前，先证明其对同任务正误变化具有方向和分辨率，相对廉价控制具有可迁移优势，并完整报告获得该结构所需的计算与标注成本。在该方向快速扩张之际，及时建立这些审计惯例尤其重要，否则未经验证的结构代理可能在持续复用中被固化为默认测量。
+分析长 reasoning trace 的组织结构是自然且重要的方向，但自由文本本身并不会自动提供节点、边和图分数。三种复杂度逐步增加的方法分别暴露出离散结构奖励可能缺乏局部正误分辨率、拓扑特征与 step cardinality 耦合且没有稳定优于廉价基线、以及语义树在任何标注调用之前就被确定性切分抹去正误差异且标注开销与读出不相称。内容参照进一步表明，可线性读出的正误信号本就存在于轨迹文本中，只是结构化管线没有保留它。共同结果不是“图没有价值”，而是“图的存在和复杂性本身不是效度证据”。后续工作应在把结构用于训练、评价或解释之前，先证明其对同任务正误变化具有方向和分辨率，相对廉价控制具有可迁移优势，并完整报告获得该结构所需的计算与标注成本。在该方向快速扩张之际，及时建立这些审计惯例尤其重要，否则未经验证的结构代理可能在持续复用中被固化为默认测量。
 
 \bibliography{aaai2027}
 
