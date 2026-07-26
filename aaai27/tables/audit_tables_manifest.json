@@ -1,0 +1,154 @@
+{
+  "generated_at_utc": "2026-07-26T07:05:04.865535+00:00",
+  "generator": "generate_audit_tables.py",
+  "inputs": {
+    "experiment_outputs/exp_lcot2tree_trace_pairs/results_acemath-mixed.jsonl": {
+      "bytes": 10422088,
+      "sha256": "9f0c7c0812fe92ec76fe3a4d3a01b7712cb1f887cff9b38b256471b22d721973"
+    },
+    "experiment_outputs/exp_lcot2tree_trace_pairs/results_general-agentbench.jsonl": {
+      "bytes": 54244881,
+      "sha256": "e0af1d60317bf081e64723309588327d02a34931fc2fa3ac6dc5f2c4d55ae2ea"
+    },
+    "experiment_outputs/exp_lcot2tree_trace_pairs/results_opencode-reasoning2.jsonl": {
+      "bytes": 14184602,
+      "sha256": "ded90ce93b12d6f5c0780fe29206f0353c750ceb96347707c0dc234d88456dac"
+    },
+    "experiment_outputs/exp_lcot2tree_trace_pairs/results_openr1-math.jsonl": {
+      "bytes": 10870676,
+      "sha256": "bd989a20289a69a27fce59e5f8b0d1c4f868db24f42f23c3766cb1d8c174c547"
+    },
+    "experiment_outputs/exp_lcot2tree_trace_pairs/summary_acemath-mixed.json": {
+      "bytes": 222786,
+      "sha256": "bc8b8b87aa4b2dcd3b9ad5b77f9084af409e71aa3f9c090447a2066dc6d67a23"
+    },
+    "experiment_outputs/exp_lcot2tree_trace_pairs/summary_general-agentbench.json": {
+      "bytes": 167063,
+      "sha256": "37ab29d6a3fa293231a997b772972e80943916fef2c182509d4a085962c54908"
+    },
+    "experiment_outputs/exp_lcot2tree_trace_pairs/summary_opencode-reasoning2.json": {
+      "bytes": 97474,
+      "sha256": "dfa9905dded38672ee57519d56b9ca7b6dcb6fcdbf356f055911e8fd0fbc00e8"
+    },
+    "experiment_outputs/exp_lcot2tree_trace_pairs/summary_openr1-math.json": {
+      "bytes": 237489,
+      "sha256": "1bce0d0f3af32a688e54561a68b66b867e7dee6581ad3d24c6d3183ee7a9d3b6"
+    },
+    "experiment_outputs/exp_lcot2tree_trace_pairs/trees_acemath-mixed.jsonl": {
+      "bytes": 42549831,
+      "sha256": "7283ac5e42ed6022f3e42d870460de676241e7390d838da56c5cba0eb5d59504"
+    },
+    "experiment_outputs/exp_lcot2tree_trace_pairs/trees_general-agentbench.jsonl": {
+      "bytes": 111757892,
+      "sha256": "c426ca306c6ff4f1d3c7b7e76fbdb2b6516dc279898f39d12fc7c856a2e888a2"
+    },
+    "experiment_outputs/exp_lcot2tree_trace_pairs/trees_opencode-reasoning2.jsonl": {
+      "bytes": 825736365,
+      "sha256": "7e8d4d30dc1938d4fad3638358911dd5f2cce465e35b62856e70a030278a935d"
+    },
+    "experiment_outputs/exp_lcot2tree_trace_pairs/trees_openr1-math.jsonl": {
+      "bytes": 602102445,
+      "sha256": "f659368fd3a12e3e908885936bfe5122caa792259a2ea3f4a6d545f0477bc6e1"
+    },
+    "experiment_outputs/exp_sarl_prm800k/results.jsonl": {
+      "bytes": 15332299,
+      "sha256": "ae7c83fb1d6074d87931ca90b2623eab8473324ea287ea079e266c42666779ac"
+    },
+    "experiment_outputs/exp_sarl_trace_pairs/results_acemath-mixed.jsonl": {
+      "bytes": 15413822,
+      "sha256": "2ffaf7e12400a37b10970c521a573c23708dee13815c2645c7775fed8afbf517"
+    },
+    "experiment_outputs/exp_sarl_trace_pairs/results_general-agentbench.jsonl": {
+      "bytes": 73973813,
+      "sha256": "378636897b54f77fc86212cddb462242f871b8890de9065de571e78cf0a49f21"
+    },
+    "experiment_outputs/exp_sarl_trace_pairs/results_opencode-reasoning2.jsonl": {
+      "bytes": 246063446,
+      "sha256": "5e4894f9a2fb0e627d46f71c2b6037a4cd77b4c3e1faad5d706a7aac8eca30de"
+    },
+    "experiment_outputs/exp_sarl_trace_pairs/results_openr1-math.jsonl": {
+      "bytes": 146844061,
+      "sha256": "a6dce654d94b30c568338ec87c0431e190b2e563714c6436a7dbb4dd845b779e"
+    },
+    "experiment_outputs/exp_simple_baselines_trace_pairs/results_acemath-mixed.jsonl": {
+      "bytes": 2938165,
+      "sha256": "c1494146bea2bbb81e5b336c65a5f84f1751372fb6f1b679a1e1bff3ab66c62e"
+    },
+    "experiment_outputs/exp_simple_baselines_trace_pairs/results_general-agentbench.jsonl": {
+      "bytes": 842365,
+      "sha256": "3a1e471006dbda1b2a94c182e30da737c845441daa00b9a15ee48e39d0bf51ae"
+    },
+    "experiment_outputs/exp_simple_baselines_trace_pairs/results_opencode-reasoning2.jsonl": {
+      "bytes": 2946283,
+      "sha256": "b31d3c01306a070da98a5f82f17da01c9d73d0c2c5844b2979d93bd05c706eef"
+    },
+    "experiment_outputs/exp_simple_baselines_trace_pairs/results_openr1-math.jsonl": {
+      "bytes": 3082501,
+      "sha256": "8b45351775103ba70c5b0faaa12faa73c7f705c4b89b45d39211ab752d9f2a5d"
+    },
+    "experiment_outputs/exp_supplementary_stats/supplementary_stats.json": {
+      "bytes": 36972,
+      "sha256": "85153842e4e7a7b6362d8cd530ef90c0d7ec70d8565f7515c27f37d9568e9d41"
+    },
+    "experiment_outputs/exp_tda_prm800k/summary.json": {
+      "bytes": 16805,
+      "sha256": "0f3d67ec30df0d2e300ce12a9d7eb80ac82fcade1dea5daa4e8c041aaa79da90"
+    },
+    "experiment_outputs/exp_tda_trace_pairs/results_acemath-mixed.jsonl": {
+      "bytes": 22790645,
+      "sha256": "6cb1f791920068191d1a6223c50910fa220e0f729861f75d977c303a7dd7e9d0"
+    },
+    "experiment_outputs/exp_tda_trace_pairs/results_general-agentbench.jsonl": {
+      "bytes": 80530765,
+      "sha256": "754e23e5d2deb3a75e7bcb72c41d2afdeda88e18431dbc35b647716fdb1fa202"
+    },
+    "experiment_outputs/exp_tda_trace_pairs/results_opencode-reasoning2.jsonl": {
+      "bytes": 331254343,
+      "sha256": "c4965039dfd4d2380e102b90c9d4f14f1e9b138f7eb8e6c5ac0623bc60a8b71d"
+    },
+    "experiment_outputs/exp_tda_trace_pairs/results_openr1-math.jsonl": {
+      "bytes": 208706471,
+      "sha256": "6f6214afc8e2d48441053c9e6364a909ab4295e0badc2b8798251610cf4e373e"
+    },
+    "experiment_outputs/exp_tda_trace_pairs/summary_acemath-mixed.json": {
+      "bytes": 153558,
+      "sha256": "9c39f58ca1588fb401575c6e352bfdbd66467c288d9f6cf87b86df903b05c84e"
+    },
+    "experiment_outputs/exp_tda_trace_pairs/summary_general-agentbench.json": {
+      "bytes": 115178,
+      "sha256": "743c1b1c0428e67f55cb717691d3d00f9eb300310c4ead44dd1984894320ea1c"
+    },
+    "experiment_outputs/exp_tda_trace_pairs/summary_opencode-reasoning2.json": {
+      "bytes": 57213,
+      "sha256": "b751a3980f9b1195c6d55df72b01bf456db76d5eabff0c427b9cbc826c994321"
+    },
+    "experiment_outputs/exp_tda_trace_pairs/summary_openr1-math.json": {
+      "bytes": 153541,
+      "sha256": "ad2bd9a7b1c0d99b8a9ba10bc60ae4ba536ab807c0a69567e920e43a566944f9"
+    }
+  },
+  "outputs": {
+    "table_coverage_attrition.tex": {
+      "bytes": 915,
+      "sha256": "a97a6f8d9422a8faed1c6cdb83efda729e88e48efbee80ace9a52e03d2f0b13f"
+    },
+    "table_ordering_decomposition.tex": {
+      "bytes": 1917,
+      "sha256": "06c949105c9754d1e1af67dc1825d16dc96c88b1f398a3b1f202b0f545fffc6a"
+    },
+    "table_prm800k_substitution.tex": {
+      "bytes": 1225,
+      "sha256": "73c46fc756af45d8372438197cbf2b6a6181e517f858a82abbc1bd52ba4b96dc"
+    },
+    "table_unified_audit.tex": {
+      "bytes": 3023,
+      "sha256": "a8159dc3b67e955a61699bab0efba1538022dd4cd50daf05bb9bd64905af6ee1"
+    }
+  },
+  "tables": [
+    "decomposition",
+    "attrition",
+    "prm800k-substitution",
+    "unified-audit"
+  ]
+}

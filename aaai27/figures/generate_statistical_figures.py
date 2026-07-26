@@ -62,13 +62,27 @@ MARGIN_METHODS = (
 MARGIN_DISPLAY_LIMIT = 4.0
 MARGIN_ASINH_SCALE = 0.25
 
+TREND_PERIODS = (
+    "22H1", "22H2", "23H1", "23H2", "24H1", "24H2", "25H1", "25H2", "26H1",
+)
+TREND_TOTAL = 75
+# Categorical accents shared with the pipeline figure; the four-color set
+# (bar blue + three method accents) passes the CVD palette validator.
+TREND_BAR = "#2E74B5"
+TREND_BAR_DARK = "#1F3B63"
+TREND_SLATE = "#5A6B7F"
+TREND_SLATE_SOFT = "#8A96A5"
+TREND_GREEN = "#12A06B"    # SARL
+TREND_AMBER = "#C07E0E"    # The Shape of Reasoning (TDA)
+TREND_MAGENTA = "#B2265A"  # LCoT2Tree
+
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--figure",
         default="all",
-        choices=("all", "dataset", "margins", "sarl", "tda"),
+        choices=("all", "dataset", "margins", "sarl", "tda", "trend"),
         help="Figure family to generate.",
     )
     parser.add_argument("--seed", type=int, default=42)
@@ -1319,6 +1333,153 @@ def make_lcot_figure(
     return outputs, output_metadata, sources, stats
 
 
+def load_trend_counts() -> tuple[list[int], Path]:
+    import csv as csv_module
+    from collections import Counter
+
+    csv_path = REPO_ROOT / "trace_structure_trend" / "trace_structure_trend_data.csv"
+    counter: Counter[str] = Counter()
+    with csv_path.open(encoding="utf-8") as handle:
+        for row in csv_module.DictReader(handle):
+            year, month, _ = row["first_submission_date"].split("-")
+            counter[f"{year[2:]}{'H1' if int(month) <= 6 else 'H2'}"] += 1
+    values = [counter.get(period, 0) for period in TREND_PERIODS]
+    if sum(values) != TREND_TOTAL:
+        raise ValueError(f"Trend corpus changed: {sum(values)} != {TREND_TOTAL}")
+    return values, csv_path
+
+
+def _trend_rounded_bar(ax: plt.Axes, x: float, height: float, width: float,
+                       aspect: float) -> None:
+    """Bar with a rounded top; the bottom rounding is hidden below y=0."""
+    radius = min(0.16, width / 2, height / 2)
+    ax.add_patch(FancyBboxPatch(
+        (x - width / 2, -radius * aspect),
+        width, height + radius * aspect,
+        boxstyle=f"round,pad=0,rounding_size={radius}",
+        mutation_aspect=aspect,
+        linewidth=0, facecolor=TREND_BAR, clip_on=True,
+    ))
+
+
+def make_trend_figure(
+    output_dir: Path,
+) -> tuple[list[Path], dict[str, Any], set[Path], dict[str, Any]]:
+    values, csv_path = load_trend_counts()
+    fig_w, fig_h = 3.35, 2.35
+    fig, ax = plt.subplots(figsize=(fig_w, fig_h))
+    fig.subplots_adjust(left=0.015, right=0.995, top=0.99, bottom=0.115)
+
+    ax.set_xlim(-0.75, 8.75)
+    ax.set_ylim(0, 43)
+    plot_w = fig_w * (0.995 - 0.015)
+    plot_h = fig_h * (0.99 - 0.115)
+    aspect = (43 / plot_h) / (9.5 / plot_w)
+
+    for x, value in enumerate(values):
+        if value > 0:
+            _trend_rounded_bar(ax, x, value, 0.62, aspect)
+    for x, value in enumerate(values):
+        if value >= 10:
+            ax.text(x, value + 1.1, str(value), ha="center", va="bottom",
+                    fontsize=8, fontweight="bold", color=TREND_BAR_DARK)
+        elif value > 0:
+            ax.text(x, value + 0.9, str(value), ha="center", va="bottom",
+                    fontsize=6, color=TREND_SLATE)
+
+    # Headline badge
+    ax.text(-0.55, 42.2, f"{TREND_TOTAL} studies", ha="left", va="top",
+            fontsize=10, fontweight="bold", color=TREND_BAR_DARK)
+    ax.text(1.5, 41.8, "through Jun 2026", ha="left", va="top",
+            fontsize=6.6, color=TREND_SLATE)
+    ax.text(-0.55, 38.4, "new post-hoc trace-structure papers per half-year",
+            ha="left", va="top", fontsize=6.2, color=TREND_SLATE_SOFT,
+            style="italic")
+
+    # Legend box: milestone pins and audited-method dots
+    ax.add_patch(FancyBboxPatch(
+        (-0.64, 27.8), 4.05, 8.0, boxstyle="round,pad=0,rounding_size=0.12",
+        linewidth=0.8, edgecolor="#C9D6E8", facecolor="white", zorder=4,
+    ))
+    ax.plot([-0.4], [33.8], marker="D", markersize=3.0, zorder=5,
+            markerfacecolor="white", markeredgecolor=TREND_SLATE,
+            markeredgewidth=0.8)
+    ax.text(-0.16, 33.8, "context milestones (not counted)", ha="left",
+            va="center", fontsize=6.2, color=TREND_SLATE, zorder=5)
+    for offset, color in ((-0.56, TREND_MAGENTA), (-0.4, TREND_AMBER),
+                          (-0.24, TREND_GREEN)):
+        ax.plot([offset], [29.9], marker="o", markersize=3.4, zorder=5,
+                markerfacecolor=color, markeredgecolor="white",
+                markeredgewidth=0.7)
+    ax.text(-0.02, 29.9, "methods audited in this paper", ha="left",
+            va="center", fontsize=6.2, color=TREND_SLATE, zorder=5)
+
+    # Context milestones: staircase event stems with baseline pins
+    milestones = [
+        ("CoT", 0.0, 0.4, 20.0, "center", 0.0),
+        ("GRPO", 4.0, 4.4, 16.0, "center", 4.0),
+        ("DPSK-R1", 5.5, 0.4, 10.4, "right", 5.62),
+    ]
+    for label, x_stem, y_from, y_to, ha, x_label in milestones:
+        ax.plot([x_stem, x_stem], [y_from, y_to], color=TREND_SLATE_SOFT,
+                linewidth=0.8, linestyle=(0, (2.5, 2.2)), zorder=1)
+        ax.plot([x_stem], [0.0], marker="D", markersize=3.4, zorder=6,
+                markerfacecolor="white", markeredgecolor=TREND_SLATE,
+                markeredgewidth=0.9, clip_on=False)
+        ax.text(x_label, y_to + 1.0, label, ha=ha, va="bottom",
+                fontsize=7.2, color=TREND_SLATE, fontweight="bold")
+
+    # Sparse-era note over the 2022H1--2024H2 stubs
+    ax.text(2.0, 6.6, "5 papers in 3 years", ha="center", va="bottom",
+            fontsize=6.4, color=TREND_SLATE, style="italic")
+
+    # Audited methods, flagged with the pipeline-figure accents
+    flags = [
+        ("LCoT2Tree", TREND_MAGENTA, 6, values[6], 4.3, 22.5, -0.25),
+        ("TDA", TREND_AMBER, 7, values[7], 6.05, 28.0, -0.25),
+        ("SARL", TREND_GREEN, 8, values[8], 7.05, 41.2, -0.18),
+    ]
+    for label, color, x_bar, y_bar, x_text, y_text, rad in flags:
+        ax.plot([x_bar], [y_bar], marker="o", markersize=4.6, zorder=6,
+                markerfacecolor=color, markeredgecolor="white",
+                markeredgewidth=0.9)
+        ax.annotate(
+            label,
+            xy=(x_bar - 0.06, y_bar + 0.4), xytext=(x_text, y_text),
+            ha="right", va="center", fontsize=7.4, color=color,
+            fontweight="bold",
+            arrowprops={
+                "arrowstyle": "-",
+                "color": color,
+                "linewidth": 0.7,
+                "alpha": 0.75,
+                "connectionstyle": f"arc3,rad={rad}",
+                "shrinkA": 2.0,
+                "shrinkB": 3.2,
+            },
+        )
+
+    # Axes: baseline only, direct labels carry the values
+    ax.set_xticks(range(len(TREND_PERIODS)))
+    ax.set_xticklabels(TREND_PERIODS, fontsize=6.4, color=TREND_SLATE)
+    ax.tick_params(axis="x", length=0, pad=2.5)
+    ax.set_yticks([])
+    for spine in ("left", "right", "top"):
+        ax.spines[spine].set_visible(False)
+    ax.spines["bottom"].set_color(TREND_SLATE_SOFT)
+    ax.spines["bottom"].set_linewidth(0.8)
+
+    outputs, metadata = save_figure(
+        fig, "trace_structure_research_trend", output_dir
+    )
+    stats = {
+        "total": int(sum(values)),
+        "per_period_counts": values,
+        "periods": list(TREND_PERIODS),
+    }
+    return outputs, metadata, {csv_path}, stats
+
+
 def validate_statistics(statistics: dict[str, Any]) -> None:
     if "dataset" in statistics:
         assert statistics["dataset"]["total_selected_groups"] == 6554
@@ -1367,6 +1528,10 @@ def validate_statistics(statistics: dict[str, Any]) -> None:
         assert lcot["readers"]["general-agentbench"]["collisions"][
             "identical_model_inputs"
         ] == 336
+    if "trend" in statistics:
+        trend = statistics["trend"]
+        assert trend["total"] == TREND_TOTAL
+        assert trend["per_period_counts"] == [0, 0, 1, 1, 1, 2, 15, 18, 37]
 
 
 def validate_outputs(outputs: list[Path]) -> None:
@@ -1387,6 +1552,7 @@ def main() -> None:
         "margins": make_margin_distribution_figure,
         "sarl": make_sarl_figure,
         "tda": make_tda_figure,
+        "trend": make_trend_figure,
     }
     selected = list(builders) if args.figure == "all" else [args.figure]
 
@@ -1414,18 +1580,26 @@ def main() -> None:
         }
         for path in sorted(all_sources)
     }
+    manifest_path = args.output_dir / "statistical_figures_manifest.json"
+    manifest_figures = selected
+    if args.figure != "all" and manifest_path.exists():
+        # Partial regeneration keeps the other figures' provenance intact.
+        previous = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest_figures = sorted(set(previous.get("figures", [])) | set(selected))
+        input_metadata = {**previous.get("inputs", {}), **input_metadata}
+        output_metadata = {**previous.get("outputs", {}), **output_metadata}
+        statistics = {**previous.get("statistics", {}), **statistics}
     manifest = {
         "generator": Path(__file__).name,
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "hf_dataset": "Ki-Seki/trace-structure-exp",
         "hf_revision": HF_REVISION,
         "seed": args.seed,
-        "figures": selected,
+        "figures": manifest_figures,
         "inputs": input_metadata,
         "outputs": output_metadata,
         "statistics": statistics,
     }
-    manifest_path = args.output_dir / "statistical_figures_manifest.json"
     manifest_path.write_text(
         json.dumps(manifest, indent=2, ensure_ascii=True, sort_keys=True) + "\n",
         encoding="utf-8",

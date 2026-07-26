@@ -3,9 +3,10 @@
     "dataset",
     "margins",
     "sarl",
-    "tda"
+    "tda",
+    "trend"
   ],
-  "generated_at_utc": "2026-07-19T16:46:10.201031+00:00",
+  "generated_at_utc": "2026-07-26T04:05:36.349583+00:00",
   "generator": "generate_statistical_figures.py",
   "hf_dataset": "Ki-Seki/trace-structure-exp",
   "hf_revision": "14d739a7d750314239801ebc938d6b5c0b441241",
@@ -113,6 +114,10 @@
     "experiment_outputs/exp_tda_trace_pairs/summary_openr1-math.json": {
       "bytes": 153541,
       "sha256": "ad2bd9a7b1c0d99b8a9ba10bc60ae4ba536ab807c0a69567e920e43a566944f9"
+    },
+    "trace_structure_trend/trace_structure_trend_data.csv": {
+      "bytes": 118452,
+      "sha256": "ed4c0720e0e7b9d39e51096c0ed26a8aa068d3e53b14ecf2172ff948b15a7e4b"
     }
   },
   "outputs": {
@@ -151,6 +156,14 @@
     "tda_cardinality_coupling.png": {
       "bytes": 101489,
       "sha256": "b0d414e720e4cb222157e69ad87f41eba96a7051938e281a8cf7d092a0ab66e1"
+    },
+    "trace_structure_research_trend.pdf": {
+      "bytes": 26612,
+      "sha256": "4a3bc6ebab3197122c62e619223d6d5887e0ae3f01c900fe42437c49069919db"
+    },
+    "trace_structure_research_trend.png": {
+      "bytes": 84474,
+      "sha256": "73beef0fb12f1083229d91d549f8da5b14a5a0d7b14b50dab76287cfcc5e4430"
     }
   },
   "seed": 42,
@@ -706,6 +719,31 @@
           0.9278908729259636
         ]
       ]
+    },
+    "trend": {
+      "per_period_counts": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        2,
+        15,
+        18,
+        37
+      ],
+      "periods": [
+        "22H1",
+        "22H2",
+        "23H1",
+        "23H2",
+        "24H1",
+        "24H2",
+        "25H1",
+        "25H2",
+        "26H1"
+      ],
+      "total": 75
     }
   }
 }
