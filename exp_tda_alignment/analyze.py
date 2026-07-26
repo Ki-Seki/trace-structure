@@ -152,17 +152,13 @@ def pooled_alignment_correctness(
     label_array = np.asarray(labels)
     positive = score_array[label_array == 1]
     negative = score_array[label_array == 0]
-    ranks = np.argsort(np.argsort(score_array))
-    positive_rank_sum = float(ranks[label_array == 1].sum())
-    auc = (
-        positive_rank_sum - len(positive) * (len(positive) - 1) / 2
-    ) / (len(positive) * len(negative))
-    point_biserial = pearsonr(score_array, label_array)
+    # Pooled discrimination metrics (AUC, point-biserial) are intentionally
+    # not reported: cross-problem comparisons mix problem difficulty into the
+    # score, which contradicts the paper's paired within-problem design. The
+    # class means below are descriptive only; discrimination is reported via
+    # the paired PairAcc.
     return {
         "trace_count": int(score_array.size),
-        "pooled_auc": float(auc),
-        "point_biserial_r": float(point_biserial.statistic),
-        "point_biserial_p": float(point_biserial.pvalue),
         "mean_alignment_correct": float(positive.mean()),
         "mean_alignment_incorrect": float(negative.mean()),
     }
@@ -281,7 +277,8 @@ def main() -> None:
             f"alignment-as-score PairAcc="
             f"{score['strict_pairwise_accuracy']:.4f}"
             f"±{score['bootstrap']['strict_pairwise_accuracy']['bootstrap_se']:.4f} "
-            f"| pooled AUC={pooled['pooled_auc']:.3f}"
+            f"| mean alignment correct-incorrect="
+            f"{pooled['mean_alignment_correct'] - pooled['mean_alignment_incorrect']:.3f}"
         )
     print(f"Wrote {SUMMARY_PATH}")
 
