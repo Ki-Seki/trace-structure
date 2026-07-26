@@ -90,6 +90,7 @@ def parse_args() -> argparse.Namespace:
             "attrition",
             "prm800k-substitution",
             "unified-audit",
+            "pair-resampling",
         ),
         help="Table family to generate.",
     )
@@ -310,6 +311,26 @@ def baseline_decomposition(subset: str, reader: str) -> dict[str, Any]:
     return decomposition_entry(problem_ids, np.asarray(differences))
 
 
+def embed_mean_decomposition(subset: str) -> dict[str, Any] | None:
+    path = (
+        EXPERIMENT_ROOT
+        / "exp_embed_mean_trace_pairs"
+        / f"results_{subset}.jsonl"
+    )
+    if not path.exists():
+        return None
+    problem_ids: list[str] = []
+    differences: list[float] = []
+    for record in iter_jsonl(path):
+        if not record["cv"]["eligible"]:
+            continue
+        problem_ids.append(record["dataset"]["problem_id"])
+        differences.append(
+            float(record["readers"]["embed_mean"]["difference"])
+        )
+    return decomposition_entry(problem_ids, np.asarray(differences))
+
+
 def sarl_prm800k_decomposition() -> dict[str, Any]:
     path = EXPERIMENT_ROOT / "exp_sarl_prm800k" / "results.jsonl"
     problem_ids: list[str] = []
@@ -318,6 +339,47 @@ def sarl_prm800k_decomposition() -> dict[str, Any]:
         problem_ids.append(record["source"]["question_id"])
         differences.append(float(record["candidate_pair"]["score_difference"]))
     return decomposition_entry(problem_ids, np.asarray(differences))
+
+
+def sarl_constant_region_check() -> dict[str, Any]:
+    """Machine-verify the paper's Observation on the constant reward region.
+
+    For 2 <= n <= 8 the schedule gives k = 2; KMeans returns two non-empty
+    clusters, and any sequence containing both labels has an adjacent
+    cross-cluster transition, so the graph is a single-edge two-node graph and
+    S_SARL is identically 0.5 regardless of step content. Every scored graph
+    with num_steps <= 8 in the PRM800K results (candidates and prefix points)
+    must therefore have score == 0.5.
+    """
+    path = EXPERIMENT_ROOT / "exp_sarl_prm800k" / "results.jsonl"
+    checked = 0
+    violations = 0
+    for record in iter_jsonl(path):
+        graphs = [
+            record["candidate_pair"]["positive"]["graph_result"],
+            record["candidate_pair"]["negative"]["graph_result"],
+        ]
+        graphs.extend(
+            point["graph_result"]
+            for point in record.get("chosen_trajectory_prefix_curve", [])
+        )
+        for graph in graphs:
+            if int(graph["num_steps"]) <= 8:
+                checked += 1
+                if float(graph["score"]) != 0.5:
+                    violations += 1
+    assert violations == 0, (
+        f"Constant-region observation violated on {violations} of "
+        f"{checked} graphs with n <= 8"
+    )
+    return {
+        "definition": (
+            "every scored graph with 2 <= num_steps <= 8 must have "
+            "S_SARL == 0.5 exactly"
+        ),
+        "graphs_checked": checked,
+        "violations": violations,
+    }
 
 
 def label_asymmetry(positive_failures: int, negative_failures: int) -> dict[str, Any]:
@@ -525,6 +587,9 @@ def compute_supplementary_summary() -> set[Path]:
         )
         decomposition["Length4"][subset] = baseline_decomposition(subset, "length4")
         decomposition["Format5"][subset] = baseline_decomposition(subset, "format5")
+        embed_mean = embed_mean_decomposition(subset)
+        if embed_mean is not None:
+            decomposition.setdefault("Embed-mean", {})[subset] = embed_mean
         attrition["SARL"][subset] = sarl_attrition(subset)
         attrition["TDA"][subset] = tda_attrition(subset)
         attrition["LCoT2Tree"][subset] = lcot2tree_attrition(subset)
@@ -532,6 +597,13 @@ def compute_supplementary_summary() -> set[Path]:
     print("Processing PRM800K local substitution", flush=True)
     decomposition["SARL"]["prm800k_local_substitution"] = (
         sarl_prm800k_decomposition()
+    )
+    constant_region = sarl_constant_region_check()
+    print(
+        "Constant-region check: "
+        f"{constant_region['graphs_checked']:,} graphs, "
+        f"{constant_region['violations']} violations",
+        flush=True,
     )
 
     summary = {
@@ -561,6 +633,7 @@ def compute_supplementary_summary() -> set[Path]:
         "ordering_decomposition": decomposition,
         "coverage_attrition": attrition,
         "lcot2tree_collapse_determinism": collapse,
+        "sarl_constant_region": constant_region,
         "incremental_validity": incremental_validity(),
     }
     SUPPLEMENTARY_PATH.write_text(
@@ -866,14 +939,19 @@ def make_unified_audit_table(output_dir: Path) -> tuple[Path, set[Path]]:
     lines.append("\\midrule")
 
     # Simple baselines: three PairAcc rows plus the shared collision note.
-    for reader in ("Length-only", "Length4", "Format5"):
+    baseline_readers = ["Length-only", "Length4", "Format5"]
+    if "Embed-mean" in decomposition and all(
+        subset in decomposition["Embed-mean"] for subset in SUBSETS
+    ):
+        baseline_readers.append("Embed-mean")
+    for reader in baseline_readers:
         lines += unified_metric_row(
             f"{reader} PairAcc (\\%)",
             unified_metric_cells(decomposition, reader, "PairAcc"),
         )
     max_baseline_tie = max(
         decomposition[reader][subset]["tie_rate"]
-        for reader in ("Length-only", "Length4", "Format5")
+        for reader in baseline_readers
         for subset in SUBSETS
     )
     lines += [
@@ -886,7 +964,7 @@ def make_unified_audit_table(output_dir: Path) -> tuple[Path, set[Path]]:
     lines.append(
         unified_group_close(
             "Baseline (Ours)",
-            5,
+            len(baseline_readers) + 2,
             unified_static_row("Valid pairs", valid_cells("Format5")),
         )
     )
@@ -897,6 +975,50 @@ def make_unified_audit_table(output_dir: Path) -> tuple[Path, set[Path]]:
     return path, {SUPPLEMENTARY_PATH, *lcot_sources}
 
 
+RESAMPLING_METHOD_ORDER = ("SARL", "TDA28", "Length-only", "Length4", "Format5")
+
+
+def make_pair_resampling_table(output_dir: Path) -> tuple[Path | None, set[Path]]:
+    summary_path = EXPERIMENT_ROOT / "exp_pair_resampling" / "summary.json"
+    if not summary_path.exists():
+        print(f"Skipping pair-resampling table; missing {summary_path}")
+        return None, set()
+    summary = read_json(summary_path)
+    salts = ["v1", *summary["definitions"]["salts"].keys()]
+    salts = list(dict.fromkeys(salts))
+    lines = [
+        GENERATED_HEADER,
+        "\\begin{tabular}{llccccc}",
+        "\\toprule",
+        "\\textbf{Config} & \\textbf{Salt} & "
+        + " & ".join(f"\\textbf{{{m}}}" for m in RESAMPLING_METHOD_ORDER)
+        + " \\\\",
+        "\\midrule",
+    ]
+    for subset in SUBSETS:
+        for salt in salts:
+            values = summary["pair_acc"][salt][subset]
+            cells = " & ".join(
+                f"{100 * values[m]:.1f}" for m in RESAMPLING_METHOD_ORDER
+            )
+            label = SUBSET_LABELS[subset] if salt == salts[0] else ""
+            lines.append(f"{label} & {salt} & {cells} \\\\")
+        agreements = ", ".join(
+            f"{tag}: {summary['rank_stability'][subset][tag]['pairwise_agreement']:.2f}"
+            for tag in summary["rank_stability"][subset]
+        )
+        lines.append(
+            "\\multicolumn{7}{@{}l}{\\scriptsize pairwise-order agreement vs "
+            f"v1 --- {agreements}}} \\\\"
+        )
+        lines.append("\\midrule")
+    lines[-1] = "\\bottomrule"
+    lines.append("\\end{tabular}")
+    fragment = output_dir / "table_pair_resampling.tex"
+    fragment.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return fragment, {summary_path}
+
+
 def main() -> None:
     args = parse_args()
     builders = {
@@ -904,6 +1026,7 @@ def main() -> None:
         "attrition": make_attrition_table,
         "prm800k-substitution": make_prm800k_substitution_table,
         "unified-audit": make_unified_audit_table,
+        "pair-resampling": make_pair_resampling_table,
     }
     selected = list(builders) if args.table == "all" else [args.table]
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -914,6 +1037,8 @@ def main() -> None:
         sources.update(compute_supplementary_summary())
     for name in selected:
         path, table_sources = builders[name](args.output_dir)
+        if path is None:
+            continue
         outputs.append(path)
         sources.update(table_sources)
         print(f"Generated {name}: {path.name}")

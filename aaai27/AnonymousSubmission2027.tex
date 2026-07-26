@@ -140,7 +140,7 @@ score collision 主要用于暴露结构读出的分辨率。PairAcc 把碰撞�
 \centering
 \setlength{\tabcolsep}{3.2pt}
 \renewcommand{\arraystretch}{1.10}
-\caption{统一审计矩阵。CondWin 仅对存在明显碰撞的方法给出；TDA 与基线的碰撞率接近 0，其 CondWin 与 PairAcc 相同。}
+\caption{统一审计矩阵。CondWin 仅对存在明显碰撞的方法给出；TDA 与基线的碰撞率接近 0，其 CondWin 与 PairAcc 相同。低 PairAcc 应结合 Collision 与 CondWin 行阅读：如 LCoT2Tree--AceMath 的 2.3\% 主要由 95.8\% 碰撞导致，而非方向反转。}
 \label{tab:unified-audit}
 \input{tables/table_unified_audit}
 \end{table*}
@@ -148,7 +148,7 @@ score collision 主要用于暴露结构读出的分辨率。PairAcc 把碰撞�
 \begin{figure}[!t]
     \centering
     \includegraphics[width=\columnwidth]{figures/paired_margin_distributions.pdf}
-    \caption{共同有效 group-ID cohort 上四种读出的配对分差分布。红、蓝表示 $\Delta S<0$ 与 $\Delta S>0$ 的非碰撞分布；\texttt{n}/\texttt{win}/\texttt{coll} 分别为共同有效 pair 数、严格排序率和碰撞率。横轴为 $\operatorname{asinh}[(\Delta S/\mathrm{SD}_{\mathrm{pooled}})/0.25]$，不做均值中心化并保留符号与精确零点。Format5 为固定 baseline。}
+    \caption{共同有效 group-ID cohort 上四种读出的配对分差分布。红、蓝表示 $\Delta S<0$ 与 $\Delta S>0$ 的非碰撞分布；\texttt{n}/\texttt{win}/\texttt{coll} 分别为共同有效 pair 数、严格排序率和碰撞率。横轴为 $\operatorname{asinh}[(\Delta S/\mathrm{SD}_{\mathrm{pooled}})/0.25]$，不做均值中心化并保留符号与精确零点。Format5 为固定 baseline。读法示例：SARL--AceMath 行零点尖峰高且红蓝近似对称，即碰撞密集、非碰撞方向接近随机。}
     \label{fig:paired-margins}
 \end{figure}
 
@@ -169,7 +169,7 @@ S_{\mathrm{SARL}}(G)=\frac{1}{2}C(G)+\frac{1}{1+L(G)}.
 
 \subsection{局部替换揭示离散碰撞}
 
-在 PRM800K 的 2,000 个受控替换 pair 上，我们检验结构奖励能否响应单个 step 的局部正确性变化。结果是：仅 40 个 positive candidate 得分更高，45 个 negative candidate 得分更高，其余 1,915 个完全同分；即使只看这 85 个非碰撞 pair，条件胜率也仅为 47.1\%（sign test $p=0.66$），方向与随机无异。该现象可以直接追溯到读出定义：1,513 个 pair 的正负图都使用 $k=2$，这些图全部有 $C=0$、$L=1$，因此无论 step 内容如何，$S_{\mathrm{SARL}}=0.5$；剩余 487 个 pair 中仍有 402 个同分。
+在 PRM800K 的 2,000 个受控替换 pair 上，我们检验结构奖励能否响应单个 step 的局部正确性变化。结果是：仅 40 个 positive candidate 得分更高，45 个 negative candidate 得分更高，其余 1,915 个完全同分；即使只看这 85 个非碰撞 pair，条件胜率也仅为 47.1\%（sign test $p=0.66$），方向与随机无异。该现象不是经验巧合，而是构造必然。\textbf{Observation.} 当 $2\le n\le 8$ 时 $k=2$；KMeans 的两个簇非空，而同时含两种簇标签的序列必存在相邻跨簇转移，故 $G$ 恒为二节点单边图，$C=0$、$L=1$，$S_{\mathrm{SARL}}\equiv 0.5$，与 step 内容无关（该恒等式在全部数据上经机器逐条验证）。本组 1,513 个 pair 的正负图均落在该恒定区域；剩余 487 个 pair 中仍有 402 个同分。
 
 \begin{figure}[t]
     \centering
@@ -178,7 +178,7 @@ S_{\mathrm{SARL}}(G)=\frac{1}{2}C(G)+\frac{1}{1+L(G)}.
     \label{fig:sarl-prefix}
 \end{figure}
 
-prefix curve 提供了第二个诊断。2,000 条 chosen trajectories 共形成 9,235 个 prefix points；在至少有两个可比较 points 的 1,613 条曲线中，1,250 条 reward 始终不变。图~\ref{fig:sarl-prefix} 显示，$n=3$ 到 $8$ 时 change rate 均为 0，而 $n=9$ 时因 $k$ 从 2 跳到 3，363 条可用曲线全部改变；$n=16$ 时因 $k$ 从 3 跳到 4，50 条中有 46 条改变。也就是说，score 对离散 cluster schedule 极其敏感，却对大量局部正误变化不敏感。
+prefix curve 提供了第二个诊断。2,000 条 chosen trajectories 共形成 9,235 个 prefix points；在至少有两个可比较 points 的 1,613 条曲线中，1,250 条 reward 始终不变。图~\ref{fig:sarl-prefix} 显示，$n=3$ 到 $8$ 时 change rate 均为 0，而 $n=9$ 时因 $k$ 从 2 跳到 3，363 条可用曲线全部改变；$n=16$ 时因 $k$ 从 3 跳到 4，50 条中有 46 条改变。也就是说，score 对离散 cluster schedule 极其敏感，却对大量局部正误变化不敏感。一个直接推论是：在恒定区域内，该 reward 对策略的任何引导都只能来自改变 step 数以跨越聚类阈值，即退化为长度分桶信号。
 
 综合两个数据集，在四类长轨迹与人工局部替换上，当前 SARL reward 缺少作为质量信号所需的稳定方向和分辨率——失效定位于管线的\emph{标量读出}环节：图仍随内容变化，但两个统计量构成的读出把变化压缩殆尽。
 
@@ -225,7 +225,7 @@ cardinality 依赖还预言了一个可检验的推论：一旦控制住轨迹�
 
 \subsection{更强 reader 无法恢复已经丢失的信息}
 
-表~\ref{tab:unified-audit} 的 LCoT2Tree 分组与图~\ref{fig:paired-margins} 的关键不是某一个平均值，而是结果随结构能否被构造而分裂。OpenR1 与 OpenCode 上，GATv2 PairAcc 分别为 60.6\% 与 58.7\%，与 Length-only 接近，且未稳定超过固定 Format5。AceMath 与 General AgentBench 上，GATv2 则分别降至 2.3\% 与 8.9\%，并产生 95.8\% 与 81.6\% score collisions；条件化后两域的 CondWin 分别为 54.9\% 与 48.2\%，方向同样不具一致性。
+表~\ref{tab:unified-audit} 的 LCoT2Tree 分组与图~\ref{fig:paired-margins} 给出两条强度不同的证据线。\emph{域内证据}：OpenR1 与 OpenCode 属于原文宣称的 long-CoT 适用域，GATv2 PairAcc 分别为 60.6\% 与 58.7\%，与 Length-only 接近且未稳定超过 Format5——这直接挑战该方法在其宣称域内的读出价值。\emph{域外证据}：AceMath 短轨迹与 AgentBench 多轮轨迹在设计域之外，GATv2 分别降至 2.3\% 与 8.9\%，并产生 95.8\% 与 81.6\% score collisions（条件化后 CondWin 为 54.9\% 与 48.2\%，方向亦不一致）——这一线批评的不是域内性能，而是方法缺少适用域守卫、在域外静默退化而非显式拒绝。
 
 我们进一步逐字段比较 GAT 的实际输入，即 postorder nodes、五维 node features 与 signed edges。AceMath 的 1,773 个 valid pairs 中有 1,699 个正负输入完全相同；General AgentBench 为 336/412。每一次 exact input collision 都对应双方被压缩为一节点树，并且恰好产生相同的 prediction score。OpenR1 只有 9 个此类 pair，OpenCode 为 0。这说明跨域崩溃并非首先发生在 GAT 优化阶段，而是语义中介已经把不同标签的轨迹映射成相同可访问表示；任何确定性 reader 对相同输入都无法严格排序。
 
@@ -270,7 +270,7 @@ T \xrightarrow{\text{segmentation}} U
 
 \subsection{Limitations}
 
-本文审计的是从可观察自由文本后验构造的显式结构，以及它们作为 reward、correctness proxy 或单独 reader input 的解释。我们不研究 hidden states 中是否存在其他可探测结构，也不声称复现 SARL 的完整 RL 或 LCoT2Tree 的全部 downstream applications——三种方法的原始目标互不相同。反例式审计的目标不是证明所有数据分布上的无效性，而是检验``质量代理''解读所需的必要条件；跨数学、代码和 agent 轨迹的方向变化、相对廉价基线的优势不一致与 exact collisions 已足以否定“更复杂的后验结构天然提供更可靠质量证据”这一默认推断。
+本文审计的是从可观察自由文本后验构造的显式结构，以及它们作为 reward、correctness proxy 或单独 reader input 的解释。我们不研究 hidden states 中是否存在其他可探测结构，也不声称复现 SARL 的完整 RL 或 LCoT2Tree 的全部 downstream applications——三种方法的原始目标互不相同。对 SARL，本文结论限于其作为 per-trace correctness proxy 的解读；reward shaping 在 RL 动态中的整体效应不在审计范围内。反例式审计的目标不是证明所有数据分布上的无效性，而是检验``质量代理''解读所需的必要条件；跨数学、代码和 agent 轨迹的方向变化、相对廉价基线的优势不一致与 exact collisions 已足以否定“更复杂的后验结构天然提供更可靠质量证据”这一默认推断。
 
 \section{结论}
 
