@@ -1,0 +1,75 @@
+% AAAI-27 Supplementary Document, submitted separately from the main paper.
+% Compile with: latexmk -pdf SupplementaryDocument
+\documentclass[letterpaper]{article}
+\usepackage[submission]{aaai2027}
+\usepackage[hyphens]{url}
+\urlstyle{rm}
+\def\UrlFont{\rm}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\frenchspacing
+
+\pdfinfo{
+/TemplateVersion (2027.1)
+}
+
+\title{Supplementary Document:\\Post-Hoc Reasoning Trace Structures Do Not Reliably Measure Reasoning Quality}
+\author{Anonymous Submission}
+\affiliations{Anonymous Affiliation}
+
+\begin{document}
+
+\maketitle
+
+\setcounter{secnumdepth}{1}
+\renewcommand{\thesection}{\Alph{section}}
+\renewcommand{\thetable}{A\arabic{table}}
+
+\section{Reproduction Fidelity Anchors}
+\label{appendix:fidelity}
+
+All three audited pipelines are reproduced best-effort at the byte level under the principle ``explicit paper settings first; official code defaults where unspecified''; Table~\ref{tab:fidelity-anchors} lists every fixed anchor. Segmentation rules, embedding models, clustering schedules, filtration construction, annotation prompts, and reader architectures are taken directly from the settings stated in the respective papers, and are pinned by fixed commits, dataset revisions, and model revisions. Every result record carries a verifiable run signature containing these fields; resumed runs are re-validated record by record, so any configuration drift fails the run instead of silently mixing in. The data side is anchored in the same way: the four trace-pair configurations come from fixed revisions of public dataset repositories, with selection determined by SHA-256 priority; the PRM800K source files are verified by byte count and SHA-256. The three annotation prompts are taken verbatim from the official implementation, and the run signatures in the code repository give their SHA-256. The original LCoT2Tree paper uses DeepSeek V3 as the annotator; V3 has been retired from the official API, so we use its successor in the same family, DeepSeek V4 Flash (official API, temperature 0.6, thinking disabled).
+
+All experiments run on a single NVIDIA RTX PRO 6000 (96GB) under Linux, with Python 3.13, PyTorch 2.13, PyTorch Geometric 2.6, scikit-learn 1.7, ripser 0.6, and sentence-transformers 5.x as the main software; exact versions are given by the lock file and the run signatures in the code repository.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Reproduction anchors. All revisions/commits are shown as short hashes; the full values are in the run signatures in the code repository.}
+\label{tab:fidelity-anchors}
+\begin{tabular}{llp{0.60\textwidth}}
+\toprule
+\textbf{Pipeline} & \textbf{Component} & \textbf{Pinned setting} \\
+\midrule
+Shared & Trace-pair benchmark & \texttt{[anonymized]/ReasoningTracePairs}@\texttt{74408de}; SHA-256 deterministic selection (seed 42) \\
+Shared & PRM800K source & \texttt{openai/prm800k}@\texttt{7ecc794}; mirror \texttt{codys12/PRM800K}@\texttt{43f8553}; file SHA-256 verified \\
+\midrule
+SARL & Segmentation \& embedding & Paragraph boundaries + discourse markers; \texttt{Qwen3-Embedding-0.6B}@\texttt{97b0c61} \\
+SARL & Graph \& readout & $k{=}\max(2,\lfloor\sqrt{n}\rfloor)$ KMeans (seed 42); undirected cross-cluster transition graph; Eq.~(2) of the main paper \\
+\midrule
+TDA & Segmentation \& embedding & Official cleaning + in-line sentence-end splitting; \texttt{all-mpnet-base-v2}@\texttt{e8c3b32} \\
+TDA & Structure \& readout & Cosine-distance Vietoris--Rips; 28-dimensional $H_0/H_1$ summaries; OLS + grouped five-fold OOF \\
+TDA & Alignment reproduction & Step-level Smith--Waterman (embedding cosine matching, $\gamma\in\{0.25,0.5,1.0\}$); gold solutions from \texttt{OpenR1-Math-220k}@\texttt{e4e141e}, join hits 2,000/2,000 \\
+\midrule
+LCoT2Tree & Official implementation & \texttt{GangweiJiang/LCoT2Tree}@\texttt{0681bc5}; prompts verbatim, with SHA-256 \\
+LCoT2Tree & Annotator & DeepSeek V4 Flash, official API (temperature 0.6, thinking disabled; the original V3 has been retired) \\
+LCoT2Tree & Tokenizer & \texttt{DeepSeek-R1-Distill-Qwen-32B}@\texttt{711ad2e} \\
+LCoT2Tree & GATv2 reader & Two layers, hidden 64, Adam $10^{-3}$, batch 32, patience 15, five training seeds \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Coverage Attrition and Label Asymmetry}
+\label{appendix:attrition}
+
+Table~\ref{tab:coverage-attrition} reports, for each method and each configuration, the per-side counts of traces that could not be processed. The coverage attrition of structural methods is not label-symmetric: on AceMath, LCoT2Tree's annotation failures on incorrect traces are roughly twice those on correct ones (154 vs.\ 77), and SARL's failures on OpenR1 and on agent trajectories also skew significantly toward the incorrect side. Consequently, every metric computed on valid samples is implicitly conditioned on ``the structure could be constructed,'' a condition that itself correlates with correctness; both audits and downstream uses should report this selection effect.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Coverage attrition: valid pair counts per method, with per-label trace-failure counts; Binom.\ $p$ is the exact binomial test on the failure side split.}
+\label{tab:coverage-attrition}
+\input{tables/table_coverage_attrition}
+\end{table*}
+
+\end{document}

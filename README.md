@@ -17,9 +17,9 @@ Quality*.
 | `exp_simple_baselines_trace_pairs/` | Length-only / Length4 / Format5 OLS baselines |
 | `exp_embed_mean_trace_pairs/` | Mean-pooled MPNet step-embedding probe (mid-cost content reference) |
 | `exp_tda_alignment/` | Reproduces The-Shape-of-Reasoning's Smith-Waterman alignment objective on OpenR1 and tests alignment itself as a correctness proxy |
-| `aaai27/tables/generate_audit_tables.py` | Computes the supplementary statistics (ordering decompositions, conditional win rates, coverage attrition, collapse-determinism checks) from `experiment_outputs/` and renders every paper table, including the main unified audit matrix |
+| `AuthorKit27/tables/generate_audit_tables.py` | Computes the supplementary statistics (ordering decompositions, conditional win rates, coverage attrition, collapse-determinism checks) from `experiment_outputs/` and renders every paper table, including the main unified audit matrix |
 | `trace_structure_trend/` | Literature-trend figure and the reviewed paper list |
-| `aaai27/` | Paper LaTeX source, figures, generated tables, reproducibility checklist |
+| `AuthorKit27/` | Paper LaTeX source (official AAAI-27 Author Kit), figures, generated tables, supplementary document, reproducibility checklist |
 
 ## Environment
 
@@ -70,7 +70,7 @@ build uses `DEEPSEEK_API_KEY`.
 
 ## Regenerating paper tables and figures
 
-Two generators under `aaai27/` produce every figure and table the
+Two generators under `AuthorKit27/` produce every figure and table the
 manuscript includes; each writes a manifest with input/output hashes.
 The tables generator also owns the supplementary statistics: it reads the
 published `experiment_outputs/exp_supplementary_stats/supplementary_stats.json`
@@ -79,11 +79,11 @@ of bootstrapping, plus the collapse-determinism assertions) when the file is
 missing or `--recompute` is passed.
 
 ```bash
-python aaai27/tables/generate_audit_tables.py    # writes aaai27/tables/*.tex
-python aaai27/figures/generate_statistical_figures.py
+python AuthorKit27/tables/generate_audit_tables.py    # writes AuthorKit27/tables/*.tex
+python AuthorKit27/figures/generate_statistical_figures.py
 ```
 
-The paper (`aaai27/AnonymousSubmission2027.tex`) compiles with XeLaTeX
-(`latexmk -xelatex AnonymousSubmission2027`). All audit tables currently
-live in the main text (draft mode, no length budget); the split into an
-AAAI supplementary PDF happens after the trimming pass.
+The paper (`AuthorKit27/AnonymousSubmission2027.tex`) compiles with pdfLaTeX
+(`latexmk -pdf AnonymousSubmission2027`), as required by AAAI; the separate
+supplementary PDF is `AuthorKit27/SupplementaryDocument.tex`. The draft is
+not yet trimmed to the 7-page content budget.

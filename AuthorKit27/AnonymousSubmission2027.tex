@@ -1,3 +1,9 @@
+% TODO: check that all released code is English-only
+% TODO: manually re-verify every number in the text against the generated tables / experiment outputs
+% TODO: prune irrelevant content from the code release
+% TODO: re-read the English paper twice before submission
+% TODO: align reference numbering between the main paper and the supplementary document
+
 \documentclass[letterpaper]{article} % DO NOT CHANGE THIS
 \usepackage[submission]{aaai2027}  % DO NOT CHANGE THIS
 % The serif, sans-serif, and monospaced fonts are loaded automatically by
@@ -32,6 +38,14 @@
 %
 % Recommended for better-looking tables
 \usepackage{booktabs}
+% Used by the program-generated audit tables and the equations
+\usepackage{amsmath,amssymb}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{arydshln}
+
+\newcommand{\auditmetric}[2]{#1{\scriptsize\,$\pm$\,#2}}
 
 %
 % Keep the \pdfinfo as shown here. There's no need
@@ -90,7 +104,8 @@
 % nouns, adverbs, adjectives should be capitalized, including both words in hyphenated terms, while
 % articles, conjunctions, and prepositions are lower case unless they
 % directly follow a colon or long dash
-\title{AAAI Press Anonymous Submission\\Instructions for Authors Using \LaTeX{}}
+\title{Post-Hoc Reasoning Trace Structures Do Not Reliably Measure Reasoning Quality}
+
 \author{
     %Authors
     % All authors must be in the same font size and format.
@@ -160,687 +175,224 @@
 \maketitle
 
 \begin{abstract}
-AAAI creates proceedings, working notes, and technical reports directly from electronic source furnished by the authors. To ensure that all papers in the publication have a uniform appearance, authors must adhere to the following instructions.
+The long reasoning traces produced by large reasoning models are a natural object for studying model behavior. A growing body of work converts freely generated trace text into structured objects such as transition graphs, persistent topology, or semantic trees, and uses the resulting structures to reward training, predict trace quality, or explain errors. Being able to construct a structure, however, does not imply that the structure measures reasoning quality; segmentation, representation, and annotation can discard task-relevant differences while adding substantial cost. We conduct a paired validity audit of SARL, The Shape of Reasoning, and LCoT2Tree on 6,554 same-task, same-source correct--incorrect trace pairs spanning mathematics, code, and general agent tasks. SARL's strict pairwise ordering accuracy (PairAcc) varies from 32.1\% to 53.1\% across domains, its reward produces score collisions on 95.75\% of PRM800K local substitutions, and even its non-collision direction is inconsistent across domains. The topological-data-analysis (TDA) features of The Shape of Reasoning are tightly coupled to step count, degrade to chance level on step-matched controlled substitutions, and establish no stable cross-domain advantage over cheap baselines---the original alignment objective does reproduce, but that objective itself carries almost no correctness information (a PairAcc of only 54.4\% at separating correct from incorrect traces of the same problem). LCoT2Tree maps 95.8\% of AceMath pairs and 81.6\% of agent-trajectory pairs to identical graph-attention-network inputs; this collapse is decided by the official deterministic segmentation rule before any annotation call is made and is therefore independent of annotator strength, while the full pipeline consumes 489.9M annotator tokens. The three cases localize failures at different stages of the post-hoc structuring pipeline: structure construction can erase differences, scalar readout can induce collisions or a wrong direction, and a continuous, discriminative score can still lack external validity. Before a post-hoc trace structure is used as a reward, a quality proxy, or an explanation, its directionality, resolution, cross-domain advantage over cheap references, and full cost must therefore be verified separately. As this area expands rapidly, structural sophistication should not be accepted as validity evidence by default.
 \end{abstract}
 
-% Uncomment the following to link to your code, datasets, an extended version or similar.
-% You must keep this block between (not within) the abstract and the main body of the paper.
-% Make sure that you do not de-anonymize yourself with these links.
-% \begin{links}
-%     \link{Code}{https://aaai.org/example/code}
-%     \link{Datasets}{https://aaai.org/example/datasets}
-%     \link{Extended version}{https://aaai.org/example/extended-version}
-% \end{links}
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/trace_structure_research_trend.pdf}
+    \caption{Publication trend of post-hoc reasoning-trace structure research. The paper list and inclusion criteria are provided in the code repository.}
+    \label{fig:research-trend}
+\end{figure}
 
-\section{Preparing an Anonymous Submission}
+\section{Introduction}
 
-This document details the formatting requirements for anonymous submissions. The requirements are the same as for camera ready papers but with a few notable differences:
+Chain-of-Thought (CoT) prompting lets language models unfold intermediate computation explicitly \cite{wei2022chain}; verifiable-reward training such as Group Relative Policy Optimization (GRPO) \cite{shao2024deepseekmath} and large reasoning models \cite{deepseekai2025r1} have since given rise to long traces that interleave exploration, backtracking, and verification.
+Compared with observing only final answers, studying how these texts are organized is a natural direction: if traces carry stable structure, that structure might support quality assessment, error diagnosis, and training rewards.
+The direction has quickly become a trend: as Figure~\ref{fig:research-trend} shows, the six half-year windows from 2022H1 through 2024H2 contain only 5 papers in total, the two halves of 2025 add 15 and 18, and 2026H1 alone reaches 37.
+This pace makes validity auditing practically urgent: once insufficiently validated structural proxies are adopted as rewards, evaluators, or training signals, their segmentation, graph-construction, and readout assumptions can be inherited directly by follow-up work and further amplified. Identifying the shared failure stages of this method family while it is still taking shape is therefore not merely a re-examination of existing results, but a necessary step to keep unreliable measurement from hardening into default research practice.
 
-\begin{itemize}
-    \item Anonymous submissions must not include the author names and affiliations. Write ``Anonymous Submission'' as the ``sole author'' and leave the affiliations empty.
-    \item The PDF document's metadata should be cleared with a metadata-cleaning tool before submitting it. This is to prevent leaked information from revealing your identity.
-    \item References must be anonymized whenever the reader can infer that they are to the authors' previous work.
-    \item AAAI's copyright notice should not be included as a footer in the first page.
-    \item You do not need to provide any copyright transfer form at this stage.
-    \item Depending on the conference, you may be required to include a reproducibility checklist or prepare it separately. Check the conference's instructions in their website.
-    \item Similarly, depending on the conference you may be allowed to submit a supplementary technical appendix after the references, or you may be allowed to submit it as a separate document, or you may not be allowed to submit a technical appendix at all.
-\end{itemize}
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/pipeline.pdf}
+    \caption{Comparison of the three structuring paradigms. The bottom row shows the shared pipeline: a raw trace $T$ is segmented into units $U$, encoded into representations $H$, assembled into a structured object $Z$, and read out as a score $S$, which is finally compared against ground-truth labels $Y$; the three badges mark the stage at which each method fails---LCoT2Tree at segmentation, SARL at readout, and TDA at external validity.}
+    \label{fig:pipeline}
+\end{figure*}
 
-You can remove the copyright notice and ensure that your names aren't shown by including \texttt{submission} option when loading the \texttt{aaai2027} package:
+Existing work typically converts free text into latent graphs, persistent topology, semantic trees, and similar objects \cite{wang2024understandingreasoningabilitylanguage,minegishi2025topologyreasoningunderstandinglarge,tan2025shapereasoningtopologicalanalysis,jiang-etal-2025-makes,wang2026sarloptimizingpathreasoning}.
+The original goals of these methods may differ, but all of them pass through a similar pipeline: segment the long text, represent local fragments, assemble nodes and edges, and read the resulting complex object out as a scalar or a prediction, as sketched in Figure~\ref{fig:pipeline}. A critical leap hides here: \emph{being able to build a graph does not mean the graph measures reasoning quality.} Free-text traces do not natively provide stable steps, dependencies, or function labels; every segmentation, embedding, clustering, and annotation choice can compress task information, amplify stylistic factors, and add cost. Consider a realistic example: ``Let's denote the slope as $m$. However, vertical lines might need separate consideration. Alternatively, we can write $l$ in parametric form.'' Splitting on punctuation yields three steps, whereas splitting on the discourse marker \texttt{Alternatively} yields only two; even expensive models or human annotators struggle to agree on a segmentation.
 
-\begin{quote}\begin{scriptsize}\begin{verbatim}
-\documentclass[letterpaper]{article}
-\usepackage[submission]{aaai2027}
-\end{verbatim}\end{scriptsize}\end{quote}
+We audit three representative paradigms of increasing complexity: SARL's training-free transition-graph scalar reward \cite{wang2026sarloptimizingpathreasoning}, the supervised persistent-homology reader of The Shape of Reasoning---built on topological data analysis (TDA) \cite{tan2025shapereasoningtopologicalanalysis}---and LCoT2Tree's language-model semantic tree with a graph neural network (GNN) reader \cite{jiang-etal-2025-makes}: a complexity ladder from a training-free scalar to an expensive semantic intermediary, with pipeline details given in the corresponding audit sections. We will see that the three failures land exactly at three different stages of the shared pipeline---structure construction, scalar readout, and external validity (the failure-locus bar at the bottom of Figure~\ref{fig:pipeline}).
 
-The remainder of this document contains the original camera-ready instructions. Any contradiction of the above points ought to be ignored while preparing anonymous submissions.
+Our core experimental principle is simple. If a structural score is to judge trace quality, it should rank the correct trace above the incorrect one for the same problem and the same source; if structural features are to support prediction, they should beat cheap structure-free features---simple statistics of the trace such as length---on unseen problems; and if a stronger annotator or reader is introduced, its gains should be commensurate with its construction cost. To this end we deterministically construct 6,554 same-problem correct--incorrect pairs covering mathematics, code, and agent trajectories, plus 2,000 same-prefix local-substitution pairs from PRM800K as a controlled sensitivity probe.
 
-\section{Camera-Ready Guidelines}
-
-Congratulations on having a paper selected for inclusion in an AAAI Press proceedings or technical report! This document details the requirements necessary to get your accepted paper published using PDF\LaTeX{}. If you are using Microsoft Word, instructions are provided in a different document. AAAI Press does not support any other formatting software.
-
-The instructions herein are provided as a general guide for experienced \LaTeX{} users. If you do not know how to use \LaTeX{}, please obtain assistance locally. AAAI cannot provide you with support and the accompanying style files are \textbf{not} guaranteed to work. If the results you obtain are not in accordance with the specifications you received, you must correct your source file to achieve the correct result.
-
-These instructions are generic. Consequently, they do not include specific dates, page charges, and so forth. Please consult your specific written conference instructions for details regarding your submission. Please review the entire document for specific instructions that might apply to your particular situation. All authors must comply with the following:
+Our contributions are as follows:
 
 \begin{itemize}
-\item You must use the 2027 AAAI Press \LaTeX{} style file and the aaai2027.bst bibliography style files, which are located in the 2027 AAAI Author Kit (aaai2027.sty, aaai2027.bst).
-\item You must complete, sign, and return by the deadline the AAAI copyright form (unless directed by AAAI Press to use the AAAI Distribution License instead).
-\item You must read and format your paper source and PDF according to the formatting instructions for authors.
-\item You must submit your electronic files and abstract using our electronic submission form \textbf{on time.}
-\item You must pay any required page or formatting charges to AAAI Press so that they are received by the deadline.
-\item You must check your paper before submitting it, ensuring that it compiles without error, and complies with the guidelines found in the AAAI Author Kit.
+    \item From public datasets we build 6,554 correct--incorrect reasoning-trace pairs covering mathematics, code, and agent tasks, and we release exact reproduction code together with intermediate experimental artifacts, providing a convenient benchmark for follow-up work.
+    \item Using these data we audit representative trace-structuring methods: starting from the original use cases of SARL, TDA, and LCoT2Tree, we design audits of directionality and non-collision conditional direction, controlled local substitution, original-objective reproduction with proxy-chain checks, cheap-baseline and content references with incremental-validity contrasts, deterministic-stage localization, coverage attrition, and full cost accounting.
+    \item We identify three risk classes---reward resolution, topological cardinality, and expensive semantic intermediaries---and find that the sophistication of a post-hoc trace structure cannot substitute for validity evidence tied directly to its intended use; we also point to positive boundary examples with well-grounded node and edge semantics, yielding practical and methodological guidance for future work.
 \end{itemize}
 
-\section{Copyright}
-All papers submitted for publication by AAAI Press must be accompanied by a valid signed copyright form. They must also contain the AAAI copyright notice at the bottom of the first page of the paper. There are no exceptions to these requirements. If you fail to provide us with a signed copyright form or disable the copyright notice, we will be unable to publish your paper. There are \textbf{no exceptions} to this policy. You will find a PDF version of the AAAI copyright form in the AAAI AuthorKit. Please see the specific instructions for your conference for submission details.
+\section{Related Work}
 
-\section{Formatting Requirements in Brief}
-We need source and PDF files that can be used in a variety of ways and can be output on a variety of devices. The design and appearance of the paper is strictly governed by the aaai style file (aaai2027.sty).
-\textbf{You must not make any changes to the aaai style file, nor use any commands, packages, style files, or macros within your own paper that alter that design, including, but not limited to spacing, floats, margins, fonts, font size, and appearance.} AAAI imposes requirements on your source and PDF files that must be followed. Most of these requirements are based on our efforts to standardize conference manuscript properties and layout. All papers submitted to AAAI for publication will be recompiled for standardization purposes. Consequently, every paper submission must comply with the following requirements:
+\paragraph{Structuring reasoning traces.}
+Reasoning Paths Aggregation is the earliest attempt to mine graph structure from reasoning traces: it clusters cumulative-prefix hidden states into a latent reasoning graph and synthesizes training paths via random walks \cite{wang2024understandingreasoningabilitylanguage}; Topology of Reasoning clusters segment hidden states and studies model-level graph properties \cite{minegishi2025topologyreasoningunderstandinglarge}, without directly using those properties for downstream prediction or optimization. Starting from The Shape of Reasoning, this line predicts signals of reasoning correctness from persistent-homology summaries of step point clouds \cite{tan2025shapereasoningtopologicalanalysis}; LCoT2Tree constructs typed trees with a language model and trains a GNN to predict correctness \cite{jiang-etal-2025-makes}; and SARL pushes such predictive signals further into downstream reinforcement learning (RL) training by rewarding the small-world topology of each response \cite{wang2026sarloptimizingpathreasoning}. Other work constructs different trace-graph readouts from failure-branch statistics and shortest valid dependency paths \cite{feng2025effectivereasoning,li2026cotjudger}. The goals differ, but all face a common question: what verifiable information does the structural readout provide beyond the raw text and simple statistics?
 
-\begin{itemize}
-\item Your .tex file must compile in PDF\LaTeX{} --- (you may not include .ps or .eps figure files.)
-\item All fonts must be embedded in the PDF file --- including your figures.
-\item Modifications to the style file, whether directly or via commands in your document may not ever be made, most especially when made in an effort to avoid extra page charges or make your paper fit in a specific number of pages.
-\item No type 3 fonts may be used (even in illustrations).
-\item You may not alter the spacing above and below captions, figures, headings, and subheadings.
-\item You may not alter the font sizes of text elements, footnotes, heading elements, captions, or title information (for references and mathematics, please see the limited exceptions provided herein).
-\item You may not alter the line spacing of text.
-\item Your title must follow Title Case capitalization rules (not sentence case).
-\item \LaTeX{} documents must use the Times-like serif text font provided automatically by the aaai2027 style file. You may not use Computer Modern or Palatino for the text of your paper, and you must not load \texttt{times} or any other text-font package in your preamble---the style file manages the text font automatically.
-\item Your source must not require use of fonts for non-Roman alphabets within the text itself. If your paper includes symbols in other languages (such as, but not limited to, Arabic, Chinese, Hebrew, Japanese, Thai, Russian and other Cyrillic languages), you must restrict their use to bit-mapped figures. Fonts that require non-English language support (CID and Identity-H) must be converted to outlines or removed from the document (even if they are in a graphics file embedded in the document).
-\item Two-column format in AAAI style is required for all papers.
-\item The paper size for final submission must be US letter without exception.
-\item The source file must exactly match the PDF.
-\item The document margins may not be exceeded (no content should overflow into the margins or gutter).
-\item The number of pages and the file size must be as specified for your event.
-\item No document may be password protected.
-\item Neither the PDFs nor the source may contain any embedded links or bookmarks (no hyperref or navigator packages).
-\item Your source and PDF must not have any page numbers, footers, or headers (no pagestyle commands).
-\item Your PDF must conform to PDF version 1.5 or higher.
-\item Your \LaTeX{} sources archive must not contain unnecessary files (figures, extra .tex files, etc.).
-\item Your graphics must be sized appropriately outside of \LaTeX{} (do not use the ``clip" or ``trim'' command) .
-\end{itemize}
+\paragraph{Textual structure is not the decision mechanism.}
+Text-level structure does not automatically carry computational-causal meaning. ReasoningFlow annotates long traces into discourse directed acyclic graphs (DAGs) yet finds that language-level discourse relations do not coincide with mechanistic causal dependencies \cite{lee2026reasoningflowdiscoursestructuresunderstanding}; work extracting search trees from chess CoT likewise finds that deep nodes in the text do not imply the final move relied on equally deep planning \cite{chen2026extractingsearchtreesllm}. Around the same gap, prior studies test whether CoT faithfully reveals implicit hints and whether individual sentences act counterfactually \cite{chen2025reasoningmodels,bogdan2025thoughtanchors}. Those works ask whether textual structure reflects the model's mechanism; we ask a parallel question: given that text-level reasoning structure may not represent actual model reasoning behavior, can it still represent reasoning quality, as many papers presume?
 
-If you do not follow these requirements, your paper will be returned to you to correct the deficiencies.
+\paragraph{Structures with explicit boundaries.}
+Our conclusions do not cover settings where nodes and edges are directly anchored in task semantics. For instance, Graph of Verification \cite{fang2025graphverification} builds DAGs from task-specific atomic claims and verification prerequisites, e.g., the natural layering of digit triangles or the native paragraph segmentation of ProcessBench \cite{zheng-etal-2025-processbench}; KisMATH builds causal CoT graphs from parseable mathematical expressions and pairs them with interventions \cite{saha2025kismath}; the Graph Reasoning Paradigm requires the model to explicitly emit node and parent IDs \cite{liu2026graphreasoning}; Reasoning DAG Probing tests known depths and distances in hidden states on tasks with gold proof DAGs \cite{zhong2026chainsdags}. VeriCoT maps natural-language steps into first-order-logic arguments so that some dependency and validity checks become mechanically executable \cite{feng2025vericot}. The common feature of these works is that the structure is not mined post hoc but arises natively. When structural boundaries are given by executable rules, explicit schemas, or gold dependencies, both the research question and the chain of evidence are far cleaner.
 
-\section{What Files to Submit}
-You must submit the following items to ensure that your paper is published:
-\begin{itemize}
-\item A fully-compliant PDF file.
-\item Your \LaTeX{} source file submitted as a \textbf{single} .tex file (do not use the ``input" command to include sections of your paper --- every section must be in the single source file). (The only allowable exception is .bib file, which should be included separately).
-\item The bibliography (.bib) file(s).
-\item Your source must compile on our system, which includes only standard \LaTeX{} 2020 TeXLive support files.
-\item Only the graphics files used in compiling paper.
-\item The \LaTeX{}-generated files (e.g. .aux,  .bbl file, PDF, etc.).
-\end{itemize}
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/dataset.pdf}
+    \caption{Overview of the trace-pair dataset.}
+    \label{fig:dataset-overview}
+\end{figure}
 
-Your \LaTeX{} source will be reviewed and recompiled on our system (if it does not compile, your paper will be returned to you). \textbf{Do not submit your source in multiple text files.} Your single \LaTeX{} source file must include all your text, your bibliography (formatted using aaai2027.bst), and any custom macros.
+\section{Auditing Structural Proxies}
 
-Your files should work without any supporting files (other than the program itself) on any computer with a standard \LaTeX{} distribution.
+We audit three representative papers; Figure~\ref{fig:pipeline} summarizes their concrete processing flows and failure loci. Their original goals differ, but each interprets a post-hoc structural readout of the trace as a signal of answer quality; the concrete audit question for each method follows directly from its original use and is stated in the corresponding section. On the full evaluation pool we establish a unified set of structure-free simple baselines so that all three methods can be read against the same cheap reference frame. All reproductions follow the official papers and official code with best-effort byte-level alignment: datasets, models, and official implementations are pinned to fixed revisions/commits, every result record carries a verifiable run signature, and the complete anchor inventory and runtime environment are given in Table~A1 of the supplementary material.
 
-\textbf{Do not send files that are not actually used in the paper.} Avoid including any files not needed for compiling your paper, including, for example, this instructions file, unused graphics files, style files, additional material sent for the purpose of the paper review, intermediate build files and so forth.
+\subsection{Datasets}
+Our audits mainly rely on four open datasets, shown in Figure~\ref{fig:dataset-overview}. OpenR1-Math (OpenR1) provides verified DeepSeek-R1 mathematical problem-solving traces \cite{openr1math220k}; AceMath-RewardBench (AceMath) covers traces of eight models on multi-source math problems \cite{liu2025acemath}; OpenCodeReasoning-II (OpenCode) provides competitive-programming trajectories with execution pass rates \cite{ahmad2025opencodereasoning}; and General AgentBench (AgentBench) covers multi-turn agent trajectories across search, coding, reasoning, and tool use \cite{li2026generalagentbench}. We use only the native, deterministic binary labels shipped with the data and never threshold continuous rewards ourselves. For each task we fix one positive and one negative trace. The first three configurations contribute 2,000 groups each; General AgentBench admits only 554 eligible groups in total, giving 6,554 groups overall.
 
-\textbf{Obsolete style files.} The commands for some common packages (such as some used for algorithms), may have changed. Please be certain that you are not compiling your paper using old or obsolete style files.
+Because whole-trace correctness differences can mix many kinds of content variation at once, we additionally use OpenAI's PRM800K phase-2 human step labels \cite{lightman2023verify} to construct, under the same deterministic rules, 2,000 controlled local-substitution pairs: the same problem, the same chosen prefix, and the same step position, with only the final $+1$ or $-1$ candidate step swapped, so that the two traces differ only in the local correctness of a single step. This configuration supports the local-sensitivity audits of SARL and TDA.
 
-\textbf{Final Archive.} Place your source files in a single archive which should be compressed using .zip. The final file size may not exceed 10 MB.
-Name your source file with the last (family) name of the first author, even if that is not you.
+\subsection{Metrics}
 
+For the $i$-th group, let $S_i^+$ and $S_i^-$ be the structural readout scores of the correct and the incorrect trace. Our primary metrics are the strict within-group ordering rate and the rate of score collisions between structurally distinct traces, with the non-collision conditional win rate as a companion diagnostic:
+\begin{equation}
+\begin{aligned}
+\mathrm{PairAcc}&=\frac{1}{N}\sum_{i=1}^{N}\mathbb{I}[S_i^+>S_i^-],\\
+\mathrm{CollisionRate}&=\frac{1}{N}\sum_{i=1}^{N}\mathbb{I}[S_i^+=S_i^-],\\
+\mathrm{CondWin}&=\frac{\mathrm{PairAcc}}{1-\mathrm{CollisionRate}}.
+\end{aligned}
+\end{equation}
+Score collisions primarily expose the resolution of a structural readout. PairAcc counts collisions as failures, so on its own it cannot distinguish ``wrong direction'' from ``insufficient resolution''; CondWin measures direction on the non-collision pairs alone, so the two failure modes can be localized separately.
 
-\section{Using \LaTeX{} to Format Your Paper}
+\subsection{Statistical Protocol}
+All proportion metrics are bootstrapped 5,000 times at the level of whole problem groups, and we report bootstrap mean $\pm$ bootstrap standard deviation. TDA, LCoT2Tree, and the full-cohort simple baselines require training; every trained reader targets the native binary correctness labels and uses five-fold \texttt{StratifiedGroupKFold} grouped by \texttt{problem\_id}, so that all positive and negative traces of a problem appear in the same test fold. Every out-of-fold (OOF) score is produced by a model that never saw that problem. GATv2, the graph-attention-network reader used by LCoT2Tree, additionally runs five random seeds; the tables first average seed-level metrics and then apply the same problem bootstrap to measure sampling variation---the sample standard deviation across the five seeds is 0.27--0.95 percentage points. Full settings are available in the open-source code repository.
 
-The latest version of the AAAI style file is available on AAAI's website. Download this file and place it in the \TeX\ search path. Placing it in the same directory as the paper should also work. You must download the latest version of the complete AAAI Author Kit so that you will have the latest instruction set and style file.
+\subsection{Simple Baselines}
 
-\subsection{Document Preamble}
+On the full, uniformly selected cohort of each data configuration we train three fixed ordinary-least-squares (OLS) readers that require no embeddings, no graph construction, and no generative annotation. Length-only uses just the reasoning token count under the Qwen tokenizer; Length4 uses the reasoning character count, word count, step count under a fixed segmentation rule, and mean step character count; Format5 uses the final-cue position, boxed position, word entropy, unique-word ratio, and trigram repetition. All three are trained under the same five-fold grouped OOF protocol, with scalers fit on training folds only. We further add a medium-cost content reference, Embed-mean: mean-pooled MPNet \cite{song2020mpnet} embeddings of the officially segmented steps, followed by a linear probe under the same protocol. It constructs no structure at all and directly measures how much linearly readable correctness signal the trace content carries, separating ``the task is inherently low-signal'' from ``structuring lost the signal.''
 
-In the \LaTeX{} source for your paper, you \textbf{must} place the following lines as shown in the example in this subsection. Add or subtract author and address lines as necessary, and uncomment the portions that apply to you. In most instances, this is all you need to do to format your paper correctly. The aaai2027 style file automatically loads all required text fonts (\texttt{newtxtext} for serif, \texttt{helvet} for sans-serif, \texttt{courier} for monospaced); do not add \textbackslash usepackage\{times\}, \textbackslash usepackage\{helvet\}, \textbackslash usepackage\{courier\}, or any other font package, as doing so will conflict with the style.
+Table~\ref{tab:unified-audit} places the method-specific results, valid-sample coverage, diagnostics, and costs of all three cases in a single coordinate system, with the full-cohort simple baselines at the bottom as a shared per-dataset reference. Proportion metrics uniformly report the mean and standard deviation over 5,000 problem bootstraps.
 
-Leave the setcounter for section number depth commented out and set at 0 unless you want to add section numbers to your paper. If you do add section numbers, you must uncomment this line and change the number to 1 (for section numbers), or 2 (for section and subsection numbers). The style file will not work properly with numbering of subsubsections, so do not use a number higher than 2.
-
-\subsubsection{The Following Must Appear in Your Preamble}
-\begin{quote}
-\begin{scriptsize}\begin{verbatim}
-\documentclass[letterpaper]{article}
-% DO NOT CHANGE THIS
-\usepackage{aaai2027} % DO NOT CHANGE THIS
-\usepackage[hyphens]{url} % DO NOT CHANGE THIS
-\usepackage{graphicx} % DO NOT CHANGE THIS
-\urlstyle{rm} % DO NOT CHANGE THIS
-\def\UrlFont{\rm} % DO NOT CHANGE THIS
-\usepackage{natbib}  % DO NOT CHANGE THIS
-\usepackage{caption}  % DO NOT CHANGE THIS
-\frenchspacing % DO NOT CHANGE THIS
-%
-% Keep the \pdfinfo as shown here. There's no need
-% for you to add the /Title and /Author tags.
-\pdfinfo{
-/TemplateVersion (2027.1)
-}
-\end{verbatim}\end{scriptsize}
-\end{quote}
-
-\subsection{Preparing Your Paper}
-
-After the preamble above, you should prepare your paper as follows:
-\begin{quote}
-\begin{scriptsize}\begin{verbatim}
-\begin{document}
-\maketitle
-\begin{abstract}
-%...
-\end{abstract}\end{verbatim}\end{scriptsize}
-\end{quote}
-
-\noindent If you want to add links to the paper's code, dataset(s), and extended version or similar this is the place to add them, within a \emph{links} environment:
-\begin{quote}%
-\begin{scriptsize}\begin{verbatim}
-\begin{links}
-  \link{Code}{https://aaai.org/example/guidelines}
-  \link{Datasets}{https://aaai.org/example/datasets}
-  \link{Extended version}{https://aaai.org/example}
-\end{links}\end{verbatim}\end{scriptsize}
-\end{quote}
-\noindent Make sure that you do not de-anonymize yourself with these links if you are preparing an anonymous submission.
-
-\noindent You should then continue with the body of your paper. Your paper must conclude with the references, which should be inserted as follows:
-\begin{quote}
-\begin{scriptsize}\begin{verbatim}
-% References and End of Paper
-% These lines must be placed at the end of your paper
-\bibliography{Bibliography-File}
-\end{document}
-\end{verbatim}\end{scriptsize}
-\end{quote}
-
-\subsection{Commands and Packages That May Not Be Used}
-\begin{table*}[t]
+\begin{table*}[!t]
 \centering
-
-\begin{tabular}{llll}
-  \toprule
-  \textbackslash abovecaption &
-  \textbackslash abovedisplay &
-  \textbackslash addevensidemargin &
-  \textbackslash addsidemargin \\
-  \textbackslash addtolength &
-  \textbackslash baselinestretch &
-  \textbackslash belowcaption &
-  \textbackslash belowdisplay \\
-  \textbackslash break &
-  \textbackslash clearpage &
-  \textbackslash clip &
-  \textbackslash columnsep \\
-  \textbackslash float &
-  \textbackslash linespread &
-  \textbackslash newpage &
-  \textbackslash pagebreak \\
-  \textbackslash setlength &
-  \textbackslash textheight &
-  \textbackslash tiny &
-  \textbackslash topmargin \\
-  \textbackslash trim &
-  \textbackslash vskip\{- &
-  \textbackslash vspace\{- \\
-  \bottomrule
-\end{tabular}
-\caption{Commands that must not be used}
-\label{table1}
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.10}
+\caption{Unified audit matrix. CondWin is reported only for methods with substantial collisions; the collision rates of TDA and the baselines are near 0, so their CondWin equals PairAcc. Low PairAcc values should be read jointly with the Collision and CondWin rows. Within each block, the rows above the dashed line are the primary metrics.}
+\label{tab:unified-audit}
+\input{tables/table_unified_audit}
 \end{table*}
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/paired_margin_distributions.pdf}
+    \caption{Paired score-margin distributions of four readouts on the shared valid group-ID cohort. Red and blue show the non-collision mass with $\Delta S<0$ and $\Delta S>0$; \texttt{n}/\texttt{win}/\texttt{coll} give the shared valid pair count, the strict ordering rate, and the collision rate. The horizontal axis is $\operatorname{asinh}[(\Delta S/\mathrm{SD}_{\mathrm{pooled}})/0.25]$, where $\mathrm{SD}_{\mathrm{pooled}}$ is the pooled standard deviation, without mean-centering, preserving the sign and the exact zero. Format5 is a fixed baseline. Reading example: the SARL--AceMath row has a tall spike at zero with roughly symmetric red and blue mass, i.e., dense collisions and a near-random non-collision direction.}
+    \label{fig:paired-margins}
+\end{figure}
+
+\section{SARL: The Graph-Structure Reward Lacks a Stable Correctness Direction}
+
+Inspired by a series of precursors \cite{minegishi2025topologyreasoningunderstandinglarge,feng2025effectivereasoning,tan2025shapereasoningtopologicalanalysis}, SARL targets open-ended tasks whose outcomes are hard to verify automatically, attempts to replace human correctness or preference labels with reasoning topology, and validates label-free RL on mathematical tasks \cite{wang2026sarloptimizingpathreasoning}. The official pipeline extracts the full thinking block and segments it into steps at paragraph boundaries and discourse markers such as \emph{Wait}, \emph{Actually}, \emph{Alternatively}, \emph{Step}, and \emph{Therefore}; each step is encoded by Qwen3-Embedding-0.6B \cite{zhang2025qwen3embedding} and clustered within the single response with
+$k=\max(2,\lfloor\sqrt{n}\rfloor)$. Adjacent steps with different clusters form an undirected transition graph. With average clustering coefficient $C$ and average shortest-path length $L$ over reachable node pairs, the structural reward is
+
+\begin{equation}
+S_{\mathrm{SARL}}(G)=\frac{1}{2}C(G)+\frac{1}{1+L(G)}.
+\end{equation}
+
+If this scalar is to serve as a reasoning-quality reward, it should at minimum maintain a stable correct direction on same-group positive--negative pairs and resolve local correctness substitutions. We therefore audit its directionality and resolution.
+
+\subsection{The Direction Is Not Stable across Domains}
+
+The SARL block of Table~\ref{tab:unified-audit} and Figure~\ref{fig:paired-margins} show that SARL's direction changes with the data source. PairAcc is 53.1\% $\pm$ 1.1 on OpenR1 but falls to 32.1\% $\pm$ 1.1 on AceMath with 40.8\% score collisions; OpenCode and General AgentBench give 48.3\% $\pm$ 1.1 and 47.9\% $\pm$ 2.3. AceMath's low headline number is driven mainly by collisions: the CondWin row of Table~\ref{tab:unified-audit} shows that once tied pairs are excluded, AceMath recovers to 54.3\% $\pm$ 1.6, whereas OpenCode sits at 48.4\% $\pm$ 1.1 with the opposite direction; across the four configurations CondWin swings between 48.4\% and 54.3\% by domain. Conditioned or not, the direction does not remain consistent as the structured object moves from mathematics to code and agent trajectories, so under the current graph-construction rule this reward cannot be treated as a cross-domain stable correctness ordering.
+
+\subsection{Local Substitution Reveals Discrete Collisions}
+
+On the 2,000 controlled substitution pairs from PRM800K, we test whether the structural reward responds to a change in the local correctness of a single step. The outcome: only 40 positive candidates score higher, 45 negative candidates score higher, and the remaining 1,915 pairs tie exactly; even restricted to the 85 non-collision pairs, the conditional win rate is a mere 47.1\% (sign test $p=0.66$), no different from random. This is not an empirical coincidence but a necessity of the construction. \textbf{Observation.} For $2\le n\le 8$ we have $k=2$; both KMeans clusters are non-empty, and any sequence containing both cluster labels must contain an adjacent cross-cluster transition, so $G$ is always the two-node single-edge graph with $C=0$, $L=1$, and $S_{\mathrm{SARL}}\equiv 0.5$, independent of step content (this identity is machine-verified on every record in our data). The positive and negative graphs of 1,513 pairs both fall in this constant regime; of the remaining 487 pairs, 402 still tie.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/sarl_prm800k_sensitivity.pdf}
+    \caption{Rate at which the SARL reward changes when one step is appended to the chosen prefix, with 95\% problem-bootstrap intervals. Orange dashed lines mark the discrete jumps of $k=\max(2,\lfloor\sqrt n\rfloor)$ at $n=9$ and $n=16$. The coincidence of these thresholds with abrupt shifts in the change rate shows that the score is sensitive to the cluster schedule.}
+    \label{fig:sarl-prefix}
+\end{figure}
+
+Prefix curves provide a second diagnostic. The 2,000 chosen trajectories yield 9,235 prefix points; among the 1,613 curves with at least two comparable points, 1,250 never change their reward. Figure~\ref{fig:sarl-prefix} shows that the change rate is 0 from $n=3$ through $8$, whereas at $n=9$, where $k$ jumps from 2 to 3, all 363 available curves change; at $n=16$, where $k$ jumps from 3 to 4, 46 out of 50 change. In other words, the score is extremely sensitive to the discrete cluster schedule yet insensitive to a large volume of local correctness changes. A direct corollary: inside the constant regime, the only way this reward can steer a policy is by changing the step count so as to cross a clustering threshold---that is, it degenerates into a length-bucketing signal.
+
+Combining the two datasets: across four long-trace configurations and human-labeled local substitutions, the current SARL reward lacks the stable direction and the resolution that a quality signal requires---the failure localizes to the \emph{scalar readout} stage of the pipeline: the graph still varies with content, but the two-statistic readout compresses that variation almost entirely away.
+
+\section{TDA: Topological Summaries Are Dominated by Trace Scale and Lack a Stable Advantage over Cheap Baselines}
+
+A second representative line maps reasoning steps into a semantic point cloud and describes its multi-scale structure with persistent homology \cite{li2025understandingcottda,zhang2026tdarc}. The Shape of Reasoning, our audit target, first cleans mathematical delimiters and backslashes in the trace, processes the text line by line, and then splits steps at whitespace following sentence-ending periods; MPNet \cite{song2020mpnet} encodes the steps into a point cloud, over which a Vietoris--Rips filtration is constructed and 28 features (TDA28) are extracted from the $H_0/H_1$ persistence diagrams, Betti curves, and persistence landscapes \cite{edelsbrunner2010computational,bubenik2015statistical}. An OLS reader finally predicts the Smith--Waterman local alignment \cite{smith1981identification} between the trace and an expert solution, and this alignment is taken as an automatic trace-quality signal. Since the alignment is used to represent agreement between the solving trace and the gold solution, it implicitly encodes a correctness-proxy assumption. We first reproduce this objective on OpenR1 under the original recipe (step-level Smith--Waterman with cosine matching over MPNet embeddings, gap penalty $\gamma{=}0.5$; conclusions are robust for $\gamma\in\{0.25,1.0\}$): TDA28 features do predict alignment on unseen problems (OOF Spearman $\rho=0.31$), so the paper's positive finding reproduces. The alignment itself, however, carries almost no correctness information---correct and incorrect traces differ in mean alignment by only 0.008 (0.397 vs.\ 0.390), and alignment separates same-problem correct from incorrect traces with a PairAcc of only 54.4\% $\pm$ 1.1. The proxy chain thus breaks at the method's own objective. We therefore test two questions directly against correctness labels: whether TDA features correctly order same-problem positive--negative traces on unseen problems, and whether they establish a stable cross-domain advantage over fixed cheap readers that require no embeddings. The latter question uses two comparisons: TDA28 as a standalone reader, and a combined reader that concatenates TDA28 onto Format5, trained under the same grouped OOF protocol---the change in PairAcc of the combined reader relative to Format5 alone is the incremental validity.
+
+\subsection{The Advantage over Cheap Baselines Does Not Hold across Domains}
+
+As Table~\ref{tab:unified-audit} and Figure~\ref{fig:paired-margins} show, Format5 exceeds TDA on OpenR1 and AceMath, Length4 is highest on OpenCode, and on agent trajectories TDA falls below both Length-only and Format5. On the shared valid cohort of Figure~\ref{fig:paired-margins}, TDA edges above Format5 only on OpenCode and is lower in the other three domains. The incremental test yields the same conclusion: concatenating TDA28 features onto Format5 changes PairAcc relative to Format5 alone by $-0.3$, $+2.4$, $+3.7$, and $-3.9$ percentage points on the four configurations (95\% confidence intervals: crossing zero, $[0.4,4.4]$, $[1.3,6.0]$, and crossing zero)---small in-domain gains exist, but the direction flips across domains. The Embed-mean reference tightens the conclusion further: it reaches 66.8\% on AceMath and 65.8\% on OpenCode, the highest among all readers---linearly readable content signal is present; the structuring pipeline simply fails to retain it. Once this reference is included, no structural method exceeds the best structure-free readout on any of the four configurations. Hence, neither as a standalone reader nor as incremental features does the current TDA representation establish a stable cross-domain advantage over structure-free references.
+
+\subsection{A Structural Dependence of Topological Summaries on Trace Scale}
+
+This instability has a structural source. For a Vietoris--Rips filtration over $n$ distinct points, there are $n$ connected components at radius zero. As the radius grows, each finite $H_0$ death merges two components, eventually leaving a single infinite component. Discarding the infinite bar therefore leaves exactly $n-1$ finite death events, so \texttt{h0\_count} deterministically encodes the point-cloud cardinality---the number of steps that enter the construction.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/tda_cardinality_coupling.pdf}
+    \caption{Spearman correlations between eight representative TDA features and step count. Cell color and value jointly indicate the direction and strength of the correlation.}
+    \label{fig:tda-cardinality}
+\end{figure}
+
+Figure~\ref{fig:tda-cardinality} shows that this cardinality coupling is not confined to a single counting feature. The Spearman $\rho$ between \texttt{h0\_count} and step count exceeds 0.994 on all four configurations; $H_0$ entropy, total lifetime, and several $H_1$ summaries are also broadly and highly correlated.
+
+The result does not require asserting that all TDA information reduces to length; it raises the more direct validity question: the reader is free to exploit point-cloud cardinality and its derivatives, yet across the four domains these quantities never stably translate into a same-problem ordering advantage over structure-free references.
+
+\subsection{Controlled Local Substitution Pushes the Topological Readout to Chance Level}
+
+The cardinality dependence also predicts a testable corollary: once trace scale is controlled, the topological readout should lose most of its signal. We feed the same set of PRM800K local-substitution pairs used for SARL through the TDA pipeline.\footnote{We do not run this audit for LCoT2Tree: PRM800K consists of short-form solutions outside the declared applicability domain of long-CoT methods, and its collapse mechanism follows directly from the deterministic-segmentation analysis in the next section.} When the concatenated candidate traces are processed under the original cleaning and segmentation rules, the TDA28 reader attains a PairAcc of 52.3\% $\pm$ 1.1 (sign test $p=0.042$), already down to barely above chance; when the two traces instead adopt the PRM800K human step boundaries so that point counts are matched by construction (\texttt{h0\_count} is then equal within every one of the 2,000 pairs), PairAcc drops further to 51.0\% $\pm$ 1.1 ($p=0.38$), indistinguishable from chance. Collision rates are 0 under both representations: the continuous readout still separates traces---the separations are simply almost unrelated to the local correctness change (the full readout comparison is in Table~\ref{tab:prm800k-substitution}; TDA28+Format5 sitting slightly above TDA28 alone there stems from Format5's own faint residual signal rather than any topological contribution). By contrast, TDA's 59.6\%--63.3\% ordering rates in the whole-trace settings all but vanish here, indicating that their main component comes from scale-related global differences rather than sensitivity to reasoning content.
 
 \begin{table}[t]
 \centering
-\begin{tabular}{llll}
-  \toprule
-    authblk & babel & balance & cjk \\
-    epsf & epsfig & euler & float \\
-    fullpage & geometry & graphics & hyperref \\
-    layout & lmodern & navigator & pdfcomment \\
-    pgfplots & psfig & pstricks & t1enc \\
-    times & titlesec & tocbibind & ulem \\
-  \bottomrule
-\end{tabular}
-\caption{LaTeX style packages that must not be used.}
-\label{table2}
+\small
+\caption{TDA audit on PRM800K same-prefix $+1/-1$ local substitutions (each representation uses the full 2{,}000 pairs; readouts are trained with question-grouped five-fold OOF). $\pm$ is the problem-bootstrap standard deviation.}
+\label{tab:prm800k-substitution}
+\input{tables/table_prm800k_substitution}
 \end{table}
 
-There are a number of packages, commands, scripts, and macros that are incompatible with aaai2027.sty. The common ones are listed in tables \ref{table1} and \ref{table2}. Generally, if a command, package, script, or macro alters float spacings, margins, fonts, sizing, linespacing, or the presentation of the references and citations, it is unacceptable. Note that negative vskip and vspace may not be used except in certain rare occurrences, and may never be used around tables, figures, captions, sections, subsections, subsubsections, or references.
+In sum, the dominant axis of variation in current TDA summaries is governed by the scale of the trace's unfolding; the readout degrades to chance level once scale is controlled, and fitting gold-solution alignment is not sufficient to establish it as a reasoning-quality measure---the failure localizes to the \emph{external validity} stage at the end of the pipeline: the readout has resolution, but the differences it resolves do not measure correctness.
 
+\section{LCoT2Tree: Deterministic Segmentation Erases Correctness Differences before Annotation}
 
-\subsection{Page Breaks}
-For your final camera ready copy, you must not use any page break commands. References must flow directly after the text without breaks. Note that some conferences require references to be on a separate page during the review process. AAAI Press, however, does not require this condition for the final paper.
+A final family of work, seeking to overcome the rigidity of heuristic graph construction, uses strong language models to convert free text into explicit semantic or dependency graphs and then reads reasoning quality off that structure \cite{feng2025effectivereasoning,li2026cotjudger}. LCoT2Tree is a representative instance of this family: it aims to make the exploration, backtracking, and validation inside long CoT explicit, in service of structural diagnosis, correctness prediction, error-pattern explanation, and Best-of-$N$ selection \cite{jiang-etal-2025-makes}. Its five-stage annotator successively extracts a reasoning sketch, segments thoughts at transition cues, aligns reasoning steps, labels four function types, and assembles a typed semantic tree; the thought segmentation is performed by the official rule-based code, and the annotator is the DeepSeek model recommended by the original paper. The original GATv2 \cite{brody2022attentive} reader uses five-dimensional node features (thought index, depth, cumulative tokens, child count, and same-depth node count) and four types of signed bidirectional edges, producing a correctness score through two GATv2 layers, mean pooling, and a multilayer perceptron (MLP).
 
+\subsection{A Stronger Reader Cannot Recover Information Already Lost}
 
-\subsection{Paper Size, Margins, and Column Width}
-Papers must be formatted to print in two-column format on 8.5 x 11 inch US letter-sized paper. The margins must be exactly as follows:
-\begin{itemize}
-\item Top margin: 1.25 inches (first page), .75 inches (others)
-\item Left margin: .75 inches
-\item Right margin: .75 inches
-\item Bottom margin: 1.25 inches
-\end{itemize}
+The LCoT2Tree block of Table~\ref{tab:unified-audit} and Figure~\ref{fig:paired-margins} provide two evidence lines of different strength. \emph{In-domain evidence}: OpenR1 and OpenCode lie inside the long-CoT applicability domain the paper claims; GATv2 PairAcc is 60.6\% and 58.7\% respectively, close to Length-only and never stably above Format5---this directly challenges the readout's value inside its declared domain. \emph{Out-of-domain evidence}: AceMath short traces and AgentBench multi-turn trajectories fall outside the design domain; GATv2 drops to 2.3\% and 8.9\% respectively, with 95.8\% and 81.6\% score collisions (after conditioning, CondWin is 54.9\% and 48.2\%, again directionally inconsistent). The latter criticizes not in-domain performance but the absence of an applicability-domain guard: out of domain, the method degrades silently instead of refusing explicitly.
 
+We further compare the GAT's actual inputs field by field, i.e., the postorder nodes, the five-dimensional node features, and the signed edges. In 1,699 of AceMath's 1,773 valid pairs the positive and negative inputs are exactly identical; General AgentBench gives 336 out of 412. Every exact input collision corresponds to both traces being compressed into a single-node tree, and produces exactly the same prediction score. OpenR1 has only 9 such pairs, and OpenCode has 0. The cross-domain collapse therefore does not first occur in GAT optimization: the semantic intermediary has already mapped differently labeled traces onto the same accessible representation, and no deterministic reader can strictly order identical inputs.
 
-The default paper size in most installations of \LaTeX{} is A4. However, because we require that your electronic paper be formatted in US letter size, the aaai2027.sty style file enforces US letter page size automatically. Please note that using any other package to alter page size (such as, but not limited to the Geometry package) will result in your final paper being returned to you for correction.
+\subsection{The Collapse Is Decided by Deterministic Segmentation, Independent of the Annotator}
 
+A natural rebuttal is that the collapse merely reflects an annotator that is not strong enough. Record-by-record verification shows otherwise. In all four configurations, every exact input collision corresponds precisely to both traces being compressed into a single thought by the \emph{rule-based} thought segmentation (AceMath 1,699/1,699, AgentBench 336/336, OpenR1 9/9, OpenCode 0/0---without exception); and a single-thought trace necessarily yields a root-only tree whose five-dimensional features are constantly $[0,0,0,0,1]$, with no edges at all. That is, the information is lost at the very first stage of the pipeline---the official deterministic segmentation rule---before any annotation call is issued, so substituting an annotator of any strength cannot change the outcome. The median thought count of valid traces is 1 on both AceMath and AgentBench (44 on OpenR1, 49 on OpenCode): a segmentation rule designed for long CoT does not raise an explicit error on marker-poor short traces or multi-turn agent trajectories; it silently degenerates into a constant representation. This both explains the mechanism of the collapse and exposes the method's missing applicability-domain guard.
 
-\subsubsection{Column Width and Margins.}
-To ensure maximum readability, your paper must include two columns. Each column should be 3.3 inches wide (slightly more than 3.25 inches), with a .375 inch (.952 cm) gutter of white space between the two columns. The aaai2027.sty file will automatically create these columns for you.
+\subsection{The Cost of Semantic Annotation Is Incommensurate with Its Standalone Readout}
 
-\subsection{Overlength Papers}
-If your paper is too long and you resort to formatting tricks to make it fit, it is quite likely that it will be returned to you. The best way to retain readability if the paper is overlength is to cut text, figures, or tables. There are a few acceptable ways to reduce paper size that don't affect readability. First, turn on \textbackslash frenchspacing, which will reduce the space after periods. Next, move all your figures and tables to the top of the page. Consider removing less important portions of a figure. If you use \textbackslash centering instead of \textbackslash begin\{center\} in your figure environment, you can also buy some space. For mathematical environments, you may reduce fontsize {\bf but not below 6.5 point}.
+Tree construction across the four configurations logs 494,493 annotator API responses and 489,924,557 tokens in total, about 37.4K annotator tokens per trace. As a measurement instrument, its cost structure differs in kind from the reference frame: Length-only and Format5 need no generative model, no embeddings, and no graph construction, so their marginal cost is zero; whereas if the semantic tree is used as a training reward, for Best-of-$N$ ranking, or for online evaluation, every candidate trace repeatedly incurs tens of thousands of annotation tokens, an expense that scales linearly with rollout volume---while the standalone readout it buys never stably exceeds zero-cost statistics.
 
+LCoT2Tree's failure therefore localizes to the \emph{structure construction} stage at the very front of the pipeline (the deterministic segmentation sub-step): expensive semantic annotation and stronger readers cannot recover distinctions already lost at $T\!\to\!U$, and the annotation expense is incommensurate with the readout capability it delivers.
 
-Commands that alter page layout are forbidden. These include \textbackslash columnsep,  \textbackslash float, \textbackslash topmargin, \textbackslash topskip, \textbackslash textheight, \textbackslash textwidth, \textbackslash oddsidemargin, and \textbackslash evensizemargin (this list is not exhaustive). If you alter page layout, you will be required to pay the page fee. Other commands that are questionable and may cause your paper to be rejected include \textbackslash parindent, and \textbackslash parskip. Commands that alter the space between sections are forbidden. The title sec package is not allowed. Regardless of the above, if your paper is obviously ``squeezed" it is not going to to be accepted. Options for reducing the length of a paper include reducing the size of your graphics, cutting text, or paying the extra page charge (if it is offered).
+\section{Discussion}
 
+\subsection{Failures Arise at Different Stages of the Post-Hoc Structuring Pipeline}
 
-\subsection{Type Font and Size}
-Your paper must be formatted using the Times-like serif text font provided automatically by the aaai2027 style file (\texttt{newtxtext}). We will not accept papers formatted using Computer Modern or Palatino or some other text typeface. Do not load \texttt{times}, \texttt{helvet}, \texttt{courier}, or any other font package in your preamble; the style file loads all three automatically. Sans-serif text, when used, is Helvetica (\texttt{helvet}); monospaced text is Courier (\texttt{courier}). Use Symbol, Lucida, or Computer Modern for \textit{mathematics only.}
+Despite their different original uses, post-hoc trace-structure methods can all be abstracted into the same pipeline $T\!\to\!U\!\to\!H\!\to\!Z\!\to\!S$ (see the failure-locus bar at the bottom of Figure~\ref{fig:pipeline} and the symbol definitions in its caption). That the pipeline outputs an $S$ does not mean $S$ has acquired task meaning: direction and resolution must still be checked against ground-truth labels $Y$, and relative effectiveness against cheap baselines. Our three cases are not the same negative result repeated three times; they get stuck at three different stages: LCoT2Tree at the front-most \emph{structure construction} ($Z_i^+=Z_i^-$ is decided by deterministic segmentation before any annotation call), SARL at the \emph{scalar readout} (different graphs, identical scores, and an inconsistent non-collision direction), and TDA at the terminal \emph{external validity} (scores are separable but unrelated to correctness).
 
-Do not use type 3 fonts for any portion of your paper, including graphics. Type 3 bitmapped fonts are designed for fixed resolution printers. Most print at 300 dpi even if the printer resolution is 1200 dpi or higher. They also often cause high resolution imagesetter devices to crash. Consequently, AAAI will not accept electronic files containing obsolete type 3 fonts. Files containing those fonts (even in graphics) will be rejected. (Authors using blackboard symbols must avoid packages that use type 3 fonts.)
+This localization disentangles three questions that structural research easily conflates: whether the structuring map preserves the differences between positive and negative traces, whether the structural readout further compresses or distorts those differences, and whether the final ordering points in the right direction and beats cheap references. Added structural complexity may pass one of these checks yet still fail the next; reporting only end-task predictive performance cannot locate the stage at which failure occurs.
 
-Fortunately, the aaai2027 style file --- which loads \texttt{newtxtext}, \texttt{helvet}, and \texttt{courier} --- embeds Type~1 outlines automatically under PDF\LaTeX{}. Computer Modern used for mathematics is also fine: current TeX Live and MiKTeX distributions include cm-super and Latin Modern Type~1 fonts by default, so no manual font installation is required.
+Beyond these stages, structural methods also silently drop traces they cannot process, and the drops correlate with labels (e.g., on AceMath, LCoT2Tree's annotation failures on incorrect traces are twice those on correct ones, $p<0.001$; the full attrition table is Table~A2 of the supplementary material)---every metric computed on valid samples is implicitly conditioned on ``the structure could be constructed,'' and this condition itself correlates with correctness.
 
-If you are unsure whether your paper contains Type~3 fonts, open the PDF in a viewer such as Adobe Acrobat Reader and inspect the font list (File $>$ Properties $>$ Fonts). Each embedded font should be listed as ``Type~1,'' ``TrueType,'' or ``OpenType'' --- not ``Type~3.'' The same inspection applies to embedded figures: export them from your illustration tool as PDF or high-resolution PNG/JPEG rather than EPS or PostScript.
+\subsection{What Evidence Post-Hoc Structure Work Needs}
 
-The default size for your type must be ten-point with twelve-point leading (line spacing). Start all pages (except the first) directly under the top margin. (See the next section for instructions on formatting the title page.) Indent ten points when beginning a new paragraph, unless the paragraph begins directly below a heading or subheading.
+Operationalizing the audits above yields our recommended checklist: when a structure is used as a reward, report same-task paired direction, collision rate, and controlled local substitution; when used as predictive features, report problem-grouped OOF results together with standalone and incremental comparisons against structure-free references; when constructed by generative annotation, report where exact input collisions arise (deterministic rules or annotation calls), label-conditioned failure counts, and token expenditure---reporting only aggregate correlations or the final reader's parameter count hides all three failure classes and the dominant cost at once.
 
-\subsubsection{Nonroman Fonts.}
-If your paper includes symbols in other languages (such as, but not limited to, Arabic, Chinese, Hebrew, Japanese, Thai, Russian and other Cyrillic languages), you must restrict their use to bit-mapped figures.
+The same requirements also explain when structuring is more credible. If the nodes are executable atomic claims and the edges are verification prerequisites, if the model explicitly emits parent IDs, or if the task itself provides a gold proof DAG, then structural boundaries are no longer determined entirely by the surface form of free text \cite{fang2025graphverification,saha2025kismath,liu2026graphreasoning,zhong2026chainsdags}. These settings still owe evidence of task value, but they do not simultaneously carry the full uncertainty of whether steps, nodes, and edges are merely arbitrary post-hoc choices.
 
-\subsection{Title and Authors}
-Your title must appear centered over both text columns in sixteen-point bold type (twenty-four point leading). The title must be written in Title Case according to the Chicago Manual of Style rules. The rules are a bit involved, but in general verbs (including short verbs like be, is, using, and go), nouns, adverbs, adjectives, and pronouns should be capitalized, (including both words in hyphenated terms), while articles, conjunctions, and prepositions are lower case unless they directly follow a colon or long dash. You can use the online tool \url{https://titlecaseconverter.com/} to double-check the proper capitalization (select the "Chicago" style and mark the "Show explanations" checkbox).
+\subsection{Limitations}
 
-Author's names should appear below the title of the paper, centered in twelve-point type (with fifteen point leading), along with affiliation(s) and complete address(es) (including electronic mail address if available) in nine-point roman type (the twelve point leading). You should begin the two-column format when you come to the abstract.
+This paper audits explicit structures constructed post hoc from observable free text, together with their interpretation as rewards, correctness proxies, or standalone reader inputs. We do not study whether other probeable structure exists in hidden states, nor the structure of larger-scale thinking traces in long-horizon agentic tasks, nor do we claim to reproduce each method's original training objective---for SARL, our conclusions are restricted to its per-trace quality-proxy reading, and the aggregate effect of reward shaping within RL dynamics is outside the audit's scope. The goal of a counterexample-style audit is not to prove invalidity on every data distribution, but to test the necessary conditions that the ``quality proxy'' reading requires; the direction changes across mathematics, code, and agent traces, the inconsistent advantage over cheap baselines, and the exact collisions already suffice to reject the default inference that ``more sophisticated post-hoc structure naturally provides more reliable quality evidence.''
 
-\subsubsection{Formatting Author Information.}
-Author information has to be set according to the following specification depending if you have one or more than one affiliation. You may not use a table nor may you employ the \texttt{authorblk.sty} package. For one or several authors from the same institution, please separate them with commas and write all affiliation directly below (one affiliation per line) using the macros \textbackslash author and \textbackslash affiliations:
+\section{Conclusion}
 
-\begin{quote}\begin{scriptsize}\begin{verbatim}
-\author{
-    Author 1, ..., Author n\\
-}
-\affiliations {
-    Address line\\
-    ... \\
-    Address line\\
-}
-\end{verbatim}\end{scriptsize}\end{quote}
-
-
-\noindent For authors from multiple institutions, use \textbackslash textsuperscript \{\textbackslash rm x\} to link authors to their affiliations. Ensure there are no spaces between the author name and the superscript. The comma should be placed after the superscript.
-
-\begin{quote}\begin{scriptsize}\begin{verbatim}
-\author{
-    AuthorOne\equalcontrib\textsuperscript{\rm 1,\rm 2},
-    AuthorTwo\equalcontrib\textsuperscript{\rm 2},
-    AuthorThree\textsuperscript{\rm 3},\\
-    AuthorFour\textsuperscript{\rm 4},\\
-    AuthorFive\textsuperscript{\rm 5}
-}
-\affiliations {
-    \textsuperscript{\rm 1}AffiliationOne,\\
-    \textsuperscript{\rm 2}AffiliationTwo,\\
-    \textsuperscript{\rm 3}AffiliationThree,\\
-    \textsuperscript{\rm 4}AffiliationFour,\\
-    \textsuperscript{\rm 5}AffiliationFive\\
-    \{email, email\}@affiliation.com,
-    email@affiliation.com,
-    email@affiliation.com,
-    email@affiliation.com
-}
-\end{verbatim}\end{scriptsize}\end{quote}
-
-You can indicate that some authors contributed equally using the \textbackslash equalcontrib command. This will add a marker after the author names and a footnote on the first page.
-
-Similarly, you can mark author(s) as corresponding author(s) with the \textbackslash corresponding command within the \textbackslash author environment.
-
-Note that you may want to  break the author list for better visualization. You can achieve this using a simple line break (\textbackslash  \textbackslash).
-
-\subsection{\LaTeX{} Copyright Notice}
-If you use aaai2027.sty in camera-ready mode the copyright notice is inserted automatically and may not be disabled. In submission mode the copyright disclaimer is automatically suppressed.
-
-\subsection{Credits}
-Any credits to a sponsoring agency should appear in the acknowledgments section, unless the agency requires different placement. If it is necessary to include this information on the front page, use
-\textbackslash thanks in either the \textbackslash author or \textbackslash title commands.
-For example:
-\begin{quote}
-\begin{small}
-\textbackslash title\{Very Important Results in AI\textbackslash thanks\{This work is
- supported by everybody.\}\}
-\end{small}
-\end{quote}
-Multiple \textbackslash thanks commands can be given. Each will result in a separate footnote indication in the author or title with the corresponding text at the bottom of the first column of the document. Note that the \textbackslash thanks command is fragile. You will need to use \textbackslash protect.
-
-Please do not include \textbackslash pubnote commands in your document.
-
-\subsection{Abstract}
-Follow the example commands in this document for creation of your abstract. The command \textbackslash begin\{abstract\} will automatically indent the text block. Please do not indent it further. {Do not include references in your abstract!}
-
-\subsection{Page Numbers}
-
-Do not print any page numbers on your paper. The use of \textbackslash pagestyle is forbidden.
-
-\subsection{Text}
-The main body of the paper must be formatted in black, ten-point Times Roman with twelve-point leading (line spacing). You may not reduce font size or the linespacing. Commands that alter font size or line spacing (including, but not limited to baselinestretch, baselineshift, linespread, and others) are expressly forbidden. In addition, you may not use color in the text.
-
-\subsection{Citations}
-Citations within the text should include the author's last name and year, for example (Newell 1980). Append lower-case letters to the year in cases of ambiguity. Multiple authors should be treated as follows: (Feigenbaum and Engelmore 1988) or (Ford, Hayes, and Glymour 1992). In the case of four or more authors, list only the first author, followed by et al. (Ford et al. 1997).
-
-\subsection{Extracts}
-Long quotations and extracts should be indented ten points from the left and right margins.
-
-\begin{quote}
-This is an example of an extract or quotation. Note the indent on both sides. Quotation marks are not necessary if you offset the text in a block like this, and properly identify and cite the quotation in the text.
-
-\end{quote}
-
-\subsection{Footnotes}
-Use footnotes judiciously, taking into account that they interrupt the reading of the text. When required, they should be consecutively numbered throughout with superscript Arabic numbers. Footnotes should appear at the bottom of the page, separated from the text by a blank line space and a thin, half-point rule.
-
-\subsection{Headings and Sections}
-When necessary, headings should be used to separate major sections of your paper. Remember, you are writing a short paper, not a lengthy book! An overabundance of headings will tend to make your paper look more like an outline than a paper. The aaai2027.sty package will create headings for you. Do not alter their size nor their spacing above or below.
-
-\subsubsection{Section Numbers.}
-The use of section numbers in AAAI Press papers is optional. To use section numbers in \LaTeX{}, uncomment the setcounter line in your document preamble and change the 0 to a 1. Section numbers should not be used in short poster papers and/or extended abstracts.
-
-\subsubsection{Section Headings.}
-Sections must appear in the following order:
-\begin{enumerate}
-\item Main content sections
-\item Content Appendices (optional).  These appendices are considered part of the main paper, count towards page limits and and are subject to the same formatting and review requirements.
-\item Ethical Statement (optional, unnumbered)
-\item Acknowledgments (optional, unnumbered)
-\item References (unnumbered)
-\item Supplementary Material / Technical Appendices (only if permitted by the conference). Policies regarding supplementary material vary across conferences: some require technical appendices to be submitted as separate documents, some permit them at submission time but do not publish them in the proceedings, and others do not allow them at all. Consult the conference website for the applicable instructions.
-\end{enumerate}
-
-\subsubsection{Content Appendices.}
-Content appendices must appear after the main content. If your main sections are numbered, appendix sections must use letters instead of arabic numerals. In \LaTeX{} you can use the \texttt{\textbackslash appendix} command to achieve this effect and then use \texttt{\textbackslash section\{Heading\}} normally for your appendix sections.
-
-\subsubsection{Ethical Statement.}
-You can write a statement about the potential ethical impact of your work, including its broad societal implications, both positive and negative. If included, such statement must be written in an unnumbered section titled \emph{Ethical Statement}.
-
-\subsubsection{Acknowledgments.}
-The acknowledgments section, if included, appears right before the references and is headed ``Acknowledgments". It must not be numbered even if other sections are (use \texttt{\textbackslash section*\{Acknowledgments\}} in \LaTeX{}). This section includes acknowledgments of help from associates and colleagues, credits to sponsoring agencies, financial support, and permission to publish. Please acknowledge other contributors, grant support, and so forth, in this section. Do not put acknowledgments in a footnote on the first page. If your grant agency requires acknowledgment of the grant on page 1, limit the footnote to the required statement, and put the remaining acknowledgments at the back. Please try to limit acknowledgments to no more than three sentences.
-
-\subsubsection{References.}
-The references section should be labeled ``References" and must appear at the very end of the paper (don't end the paper with references, and then put a figure by itself on the last page). A sample list of references is given later on in these instructions. Please use a consistent format for references. Poorly prepared or sloppy references reflect badly on the quality of your paper and your research. Please prepare complete and accurate citations.
-
-\subsection{Illustrations and Figures}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.9\columnwidth]{Figures/figure1} % Reduce the figure size so that it is slightly narrower than the column. Don't use precise values for figure width.This setup will avoid overfull boxes.
-\caption{Using the trim and clip commands produces fragile layers that can result in disasters (like this one from an actual paper) when the color space is corrected or the PDF combined with others for the final proceedings. Crop your figures properly in a graphics program -- not in LaTeX.}
-\label{fig1}
-\end{figure}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.8\textwidth]{Figures/figure2} % Reduce the figure size so that it is slightly narrower than the column.
-\caption{Adjusting the bounding box instead of actually removing the unwanted data resulted multiple layers in this paper. It also needlessly increased the PDF size. In this case, the size of the unwanted layer doubled the paper's size, and produced the following surprising results in final production. Crop your figures properly in a graphics program. Don't just alter the bounding box.}
-\label{fig2}
-\end{figure*}
-
-% Using the \centering command instead of \begin{center} ... \end{center} will save space
-% Positioning your figure at the top of the page will save space and make the paper more readable
-% Using 0.95\columnwidth in conjunction with the
-
-
-Your paper must compile in PDF\LaTeX{}. Consequently, all your figures must be .jpg, .png, or .pdf. You may not use the .gif (the resolution is too low), .ps, or .eps file format for your figures.
-
-Figures, drawings, tables, and photographs should be placed throughout the paper on the page (or the subsequent page) where they are first discussed. Do not group them together at the end of the paper. If placed at the top of the paper, illustrations may run across both columns. Figures must not invade the top, bottom, or side margin areas. Figures must be inserted using the \textbackslash usepackage\{graphicx\}. Number figures sequentially, for example, figure 1, and so on. Do not use minipage to group figures.
-
-If you normally create your figures using pgfplots, note that pgfplots itself must not be used in your paper source (see Table~\ref{table2}). Pre-generate your figures externally, export them as PDF files, and import them with \textbackslash includegraphics. Bounding and trim boxes created by pgfplots are fragile and tend to create issues.
-
-When you include your figures, you must crop them \textbf{outside} of \LaTeX{}. The command \textbackslash includegraphics*[clip=true, viewport 0 0 10 10]{...} might result in a PDF that looks great, but the image is not really cropped, so \textbf{this is forbidden}. The full image can reappear (and obscure whatever it is overlapping) when page numbers are applied or color space is standardized. Figures \ref{fig1}, and \ref{fig2} display some unwanted results that often occur.
-
-All figures must be in .jpg, .png, or .pdf format before submission. Pre-convert any EPS or PostScript illustrations using tools such as \texttt{epstopdf} (for EPS to PDF) or \texttt{ps2pdf} (for PostScript to PDF) outside of \LaTeX{}, and verify the resulting PDF for correct bounding boxes.
-
-\subsubsection {Figure Captions.}The illustration number and caption must appear \textit{under} the illustration. Labels and other text with the actual illustration must be at least nine-point type. However, the font and size of figure captions must be 10 point roman. Do not make them smaller, bold, or italic. (Individual words may be italicized if the context requires differentiation.)
-
-\subsection{Tables}
-
-Tables should be presented in 10 point roman type. If necessary, they may be altered to 9 point type. You must not use \texttt{\textbackslash resizebox} or other commands that resize the entire table to make it smaller, because you can't control the final font size this way.
-If your table is too large you can use \texttt{\textbackslash setlength\{\textbackslash tabcolsep\}\{1mm\}} to compress the columns a bit or you can adapt the content (e.g.: reduce the decimal precision when presenting numbers, use shortened column titles, make some column double-line to get it narrower). (Note: \texttt{\textbackslash setlength\{\textbackslash tabcolsep\}} is a permitted exception to the general \texttt{\textbackslash setlength} ban in Table~\ref{table1}.)
-
-Tables that do not fit in a single column must be placed across double columns. If your table won't fit within the margins even when spanning both columns and using the above techniques, you must split it in two separate tables.
-
-\subsubsection {Table Captions.} The number and caption for your table must appear \textit{under} (not above) the table.  Additionally, the font and size of table captions must be 10 point roman and must be placed beneath the figure. Do not make them smaller, bold, or italic. (Individual words may be italicized if the context requires differentiation.)
-
-
-
-\subsubsection{Low-Resolution Bitmaps.}
-You may not use low-resolution (such as 72 dpi) screen-dumps and GIF files---these files contain so few pixels that they are always blurry, and illegible when printed. If they are color, they will become an indecipherable mess when converted to black and white. This is always the case with gif files, which should never be used. The resolution of screen dumps can be increased by reducing the print size of the original file while retaining the same number of pixels. You can also enlarge files by manipulating them in software such as PhotoShop. Your figures should be 300 dpi when incorporated into your document.
-
-\subsubsection{\LaTeX{} Overflow.}
-\LaTeX{} users please beware: \LaTeX{} will sometimes put portions of the figure or table or an equation in the margin. If this happens, you need to make the figure or table span both columns. If absolutely necessary, you may reduce the figure, or reformat the equation, or reconfigure the table.{ \bf Check your log file!} You must fix any overflow into the margin (that means no overfull boxes in \LaTeX{}). \textbf{Nothing is permitted to intrude into the margin or gutter.}
-
-
-\subsubsection{Using Color.}
-Use of color should be limited to figures and minor text details (it is ok to colorize one word, but not an entire sentence). It must be WCAG 2.0 compliant. (That is, the contrast ratio must be greater than 4.5:1 no matter the font size.) It may never be used for any portion of the text of your paper. The archival version of your paper may be printed in grayscale. The web version should be readable by persons with disabilities. Consequently, because conversion to grayscale can cause undesirable effects (red changes to black, yellow can disappear, and so forth), we strongly suggest you test the figures in your document when converted to grayscale. Also, you should be mindful of readers who may happen to have trouble distinguishing colors. Hence, your paper must be decipherable without using color for distinction.
-
-\subsubsection{Drawings.}
-We suggest you use computer drawing software (such as Adobe Illustrator or, (if unavoidable), the drawing tools in Microsoft Word) to create your illustrations. Do not use Microsoft Publisher. These illustrations will look best if all line widths are uniform (half- to two-point in size), and you do not create labels over shaded areas. Shading should be 133 lines per inch if possible. Use Times Roman or Helvetica for all figure call-outs. \textbf{Do not use hairline width lines} --- be sure that the stroke width of all lines is at least .5 pt. Zero point lines will print on a laser printer, but will completely disappear on the high-resolution devices used by our printers.
-
-\subsubsection{Photographs and Images.}
-Photographs and other images should be in grayscale (color photographs will not reproduce well; for example, red tones will reproduce as black, yellow may turn to white, and so forth) and set to a minimum of 300 dpi. Do not prescreen images.
-
-\subsubsection{Resizing Graphics.}
-Resize your graphics \textbf{before} you include them with LaTeX. You may \textbf{not} use trim or clip options as part of your \textbackslash includegraphics command. Resize the media box of your PDF using a graphics program instead.
-
-\subsubsection{Fonts in Your Illustrations.}
-You must embed all fonts in your graphics before including them in your LaTeX document.
-
-\subsubsection{Algorithms.}
-Algorithms and/or programs are a special kind of figures. Like all illustrations, they should appear floated to the top (preferably) or bottom of the page. However, their caption should appear in the header, left-justified and enclosed between horizontal lines, as shown in Algorithm~\ref{alg:algorithm}. The algorithm body should be terminated with another horizontal line. It is up to the authors to decide whether to show line numbers or not, how to format comments, etc.
-
-In \LaTeX{} algorithms may be typeset using the {\tt algorithm} and {\tt algorithmic} packages, but you can also use one of the many other packages for the task.
-
-\begin{algorithm}[tb]
-\caption{Example algorithm}
-\label{alg:algorithm}
-\textbf{Input}: Your algorithm's input\\
-\textbf{Parameter}: Optional list of parameters\\
-\textbf{Output}: Your algorithm's output
-\begin{algorithmic}[1] %[1] enables line numbers
-\STATE Let $t=0$.
-\WHILE{condition}
-\STATE Do some action.
-\IF {conditional}
-\STATE Perform task A.
-\ELSE
-\STATE Perform task B.
-\ENDIF
-\ENDWHILE
-\STATE \textbf{return} solution
-\end{algorithmic}
-\end{algorithm}
-
-\subsubsection{Listings.}
-Listings are much like algorithms and programs. They should also appear floated to the top (preferably) or bottom of the page. Listing captions should appear in the header, left-justified and enclosed between horizontal lines as shown in Listing~\ref{lst:listing}. Terminate the body with another horizontal line and avoid any background color. Line numbers, if included, must appear within the text column.
-
-\begin{listing}[tb]%
-\caption{Example listing {\tt quicksort.hs}}%
-\label{lst:listing}%
-\begin{lstlisting}[language=Haskell]
-quicksort :: Ord a => [a] -> [a]
-quicksort []     = []
-quicksort (p:xs) = (quicksort lesser) ++ [p] ++ (quicksort greater)
-	where
-		lesser  = filter (< p) xs
-		greater = filter (>= p) xs
-\end{lstlisting}
-\end{listing}
-
-\subsection{References}
-The AAAI style includes a set of definitions for use in formatting references with BibTeX. These definitions make the bibliography style fairly close to the ones  specified in the Reference Examples appendix below. To use these definitions, you also need the BibTeX style file ``aaai2027.bst," available in the AAAI Author Kit on the AAAI web site. Then, at the end of your paper but before \textbackslash end{document}, you need to put the following lines:
-
-\begin{quote}
-\begin{small}
-\textbackslash bibliography\{bibfile1,bibfile2,...\}
-\end{small}
-\end{quote}
-
-Please note that the aaai2027.sty class already sets the bibliographystyle for you, so you do not have to place any \textbackslash bibliographystyle command in the document yourselves. The aaai2027.sty file is incompatible with the hyperref and navigator packages. If you use either, your references will be garbled and your paper will be returned to you.
-
-References may be the same size as surrounding text.
-However, in this section (only), you may reduce the size to {\em \textbackslash small} (9pt) if your paper exceeds the allowable number of pages. Making it any smaller than 9 point with 10 point linespacing, however, is not allowed.
-
-The list of files in the \textbackslash bibliography command should be the names of your BibTeX source files (that is, the .bib files referenced in your paper).
-
-The following commands are available for your use in citing references:
-\begin{quote}
-{\em \textbackslash cite:} Cites the given reference(s) with a full citation. This appears as ``(Author Year)'' for one reference, or ``(Author Year; Author Year)'' for multiple references.\smallskip\\
-{\em \textbackslash shortcite:} Cites the given reference(s) with just the year. This appears as ``(Year)'' for one reference, or ``(Year; Year)'' for multiple references.\smallskip\\
-{\em \textbackslash citeauthor:} Cites the given reference(s) with just the author name(s) and no parentheses.\smallskip\\
-{\em \textbackslash citeyear:} Cites the given reference(s) with just the date(s) and no parentheses.
-\end{quote}
-You may also use any of the \emph{natbib} citation commands.
-
-
-\section{Proofreading Your PDF}
-Please check all the pages of your PDF file. The most commonly forgotten element is the acknowledgments --- especially the correct grant number. Authors also commonly forget to add the metadata to the source, use the wrong reference style file, or don't follow the capitalization rules or comma placement for their author-title information properly. A final common problem is text (especially equations) that runs into the margin. You will need to fix these common errors before submitting your file.
-
-\section{Improperly Formatted Files }
-In the past, AAAI has corrected improperly formatted files submitted by the authors. Unfortunately, this has become an increasingly burdensome expense that we can no longer absorb). Consequently, if your file is improperly formatted, it will be returned to you for correction.
-
-\section{Naming Your Electronic File}
-We require that you name your \LaTeX{} source file with the last name (family name) of the first author so that it can easily be differentiated from other submissions. Complete file-naming instructions will be provided to you in the submission instructions.
-
-\section{Submitting Your Electronic Files to AAAI}
-Instructions on paper submittal will be provided to you in your acceptance letter.
-
-\section{Inquiries}
-If you have any questions about the preparation or submission of your paper as instructed in this document, please contact AAAI Press at the address given below. If you have technical questions about implementation of the aaai style file, please contact an expert at your site. We do not provide technical support for \LaTeX{} or any other software package. To avoid problems, please keep your paper simple, and do not incorporate complicated macros and style files.
-
-\begin{quote}
-\noindent AAAI Press\\
-1101 Pennsylvania Ave, NW Suite 300\\
-Washington, DC 20004 USA\\
-\textit{Telephone:} 1-202-360-4062\\
-\textit{E-mail:} See the submission instructions for your particular conference or event.
-\end{quote}
-
-\section{Additional Resources}
-\LaTeX{} is a difficult program to master. If you encounter issues producing correct PDF output, please consult your TeX distribution documentation (TeX Live or MiKTeX) and ensure you are using an up-to-date PDF\LaTeX{} workflow. Most compilation and font issues can be resolved by updating your distribution and avoiding deprecated packages.
-
-\appendix
-\section{Reference Examples}
-\label{sec:reference_examples}
-
-Formatted bibliographies should look like the following examples. You should use BibTeX to generate the references. Missing fields are unacceptable when compiling references, and usually indicate that you are using the wrong type of entry (BibTeX class).
-
-\paragraph{Book with multiple authors} Use the \texttt{@book} class.\\[.2em]
-\nocite{em:86}
-%%BIBENTRY-BEGIN:em:86|.%%
-Engelmore, R.; and Morgan, A., eds. 1986.
-\newblock \emph{Blackboard Systems}.
-\newblock Reading, Mass.: Addison-Wesley.
-%%BIBENTRY-END:em:86%%
-
-\paragraph{Journal and magazine articles} Use the \texttt{@article} class.\\[.2em]
-\nocite{r:80}
-%%BIBENTRY-BEGIN:r:80|.\\[.2em]%%
-Robinson, A.~L. 1980.
-\newblock New Ways to Make Microcircuits Smaller.
-\newblock \emph{Science}, 208(4447): 1019--1022.\\[.2em]
-%%BIBENTRY-END:r:80%%
-\nocite{hcr:83}
-%%BIBENTRY-BEGIN:hcr:83|.%%
-Hasling, D.~W.; Clancey, W.~J.; and Rennels, G. 1984.
-\newblock Strategic explanations for a diagnostic consultation system.
-\newblock \emph{International Journal of Man-Machine Studies}, 20(1): 3--19.
-%%BIBENTRY-END:hcr:83%%
-
-\paragraph{Proceedings paper published by a society, press or publisher} Use the \texttt{@inproceedings} class. You may abbreviate the \emph{booktitle} field, but make sure that the conference edition is clear.\\[.2em]
-\nocite{c:84}
-%%BIBENTRY-BEGIN:c:84|.\\[.2em]%%
-Clancey, W.~J. 1984.
-\newblock {Classification Problem Solving}.
-\newblock In \emph{Proceedings of the Fourth National Conference on Artificial
-  Intelligence}, 45--54. Menlo Park, Calif.: AAAI Press.\\[.2em]
-%%BIBENTRY-END:c:84%%
-\nocite{c:83}
-%%BIBENTRY-BEGIN:c:83|.%%
-Clancey, W.~J. 1983.
-\newblock {Communication, Simulation, and Intelligent Agents: Implications of
-  Personal Intelligent Machines for Medical Education}.
-\newblock In \emph{Proceedings of the Eighth International Joint Conference on
-  Artificial Intelligence {(IJCAI-83)}}, 556--560. Menlo Park, Calif: {IJCAI
-  Organization}.
-%%BIBENTRY-END:c:83%%
-
-\paragraph{University technical report} Use the \texttt{@techreport} class.\\[.2em]
-\nocite{r:86}
-%%BIBENTRY-BEGIN:r:86|.%%
-Rice, J. 1986.
-\newblock {Poligon: A System for Parallel Problem Solving}.
-\newblock Technical Report KSL-86-19, Dept.\ of Computer Science, Stanford
-  Univ.
-%%BIBENTRY-END:r:86%%
-
-\paragraph{Dissertation or thesis} Use the \texttt{@phdthesis} class.\\[.2em]
-\nocite{c:79}
-%%BIBENTRY-BEGIN:c:79|.%%
-Clancey, W.~J. 1979.
-\newblock \emph{{Transfer of Rule-Based Expertise through a Tutorial
-  Dialogue}}.
-\newblock {Ph.D.} diss., Dept.\ of Computer Science, Stanford Univ., Stanford,
-  Calif.
-%%BIBENTRY-END:c:79%%
-
-\paragraph{Forthcoming publication} Use the \texttt{@misc} class with a \texttt{note="Forthcoming"} annotation.
-\begin{quote}
-\begin{footnotesize}
-\begin{verbatim}
-@misc(key,
-  [...]
-  note="Forthcoming",
-)
-\end{verbatim}
-\end{footnotesize}
-\end{quote}
-\nocite{c:21}
-%%BIBENTRY-BEGIN:c:21|.%%
-Clancey, W.~J. 2021.
-\newblock {The Engineering of Qualitative Models}.
-\newblock Forthcoming.
-%%BIBENTRY-END:c:21%%
-
-\paragraph{ArXiv paper} Fetch the BibTeX entry from the ``Export Bibtex Citation" link in the arXiv website. Notice it uses the \texttt{@misc} class instead of the \texttt{@article} one, and that it includes the \texttt{eprint} and \texttt{archivePrefix} keys.
-\begin{quote}
-\begin{footnotesize}
-\begin{verbatim}
-@misc(key,
-  [...]
-  eprint="xxxx.yyyy",
-  archivePrefix="arXiv",
-)
-\end{verbatim}
-\end{footnotesize}
-\end{quote}
-\nocite{c:22}
-%%BIBENTRY-BEGIN:c:22|.%%
-Vaswani, A.; Shazeer, N.; Parmar, N.; Uszkoreit, J.; Jones, L.; Gomez, A.~N.;
-  Kaiser, L.; and Polosukhin, I. 2023.
-\newblock Attention Is All You Need.
-\newblock arXiv:1706.03762.
-%%BIBENTRY-END:c:22%%
-
-\paragraph{Website or online resource} Use the \texttt{@misc} class. Add the url in the \texttt{howpublished} field and the date of access in the \texttt{note} field:
-\begin{quote}
-\begin{footnotesize}
-\begin{verbatim}
-@misc(key,
-  [...]
-  howpublished="\url{http://...}",
-  note="Accessed: YYYY-mm-dd",
-)
-\end{verbatim}
-\end{footnotesize}
-\end{quote}
-\nocite{c:23}
-%%BIBENTRY-BEGIN:c:23|.%%
-{NASA}. 2015.
-\newblock Pluto: The 'Other' Red Planet.
-\newblock \url{https://www.nasa.gov/nh/pluto-the-other-red-planet}.
-\newblock Accessed: 2018-12-06.
-%%BIBENTRY-END:c:23%%
-
-\section*{Acknowledgments}
-AAAI is especially grateful to Peter Patel Schneider for his work in implementing the original aaai.sty file, liberally using the ideas of other style hackers, including Barbara Beeton. We also acknowledge with thanks the work of George Ferguson for his guide to using the style and BibTeX files --- which has been incorporated into this document --- and Hans Guesgen, who provided several timely modifications, as well as the many others who have, from time to time, sent in suggestions on improvements to the AAAI style. We are especially grateful to Francisco Cruz, Marc Pujol-Gonzalez, and Mico Loretan for the improvements to the Bib\TeX{} and \LaTeX{} files made in 2020.
-
-The preparation of the \LaTeX{} and Bib\TeX{} files that implement these instructions was supported by Schlumberger Palo Alto Research, AT\&T Bell Laboratories, Morgan Kaufmann Publishers, The Live Oak Press, LLC, and AAAI Press. Bibliography style changes were added by Sunil Issar. \verb+\+pubnote was added by J. Scott Penberthy. George Ferguson added support for printing the AAAI copyright slug. Additional changes to aaai2027.sty and aaai2027.bst have been made by Francisco Cruz, Marc Pujol-Gonzalez, and Mico Loretan.
-
-\bigskip
-\noindent Thank you for reading these instructions carefully. We look forward to receiving your electronic files!
+Analyzing how long reasoning traces are organized is a natural and important direction, but free text does not automatically supply nodes, edges, or graph scores. Three methods of increasing complexity respectively expose a discrete structural reward that can lack local correctness resolution; topological features that couple to step cardinality without stably beating cheap baselines; and a semantic tree whose correctness differences are erased by deterministic segmentation before any annotation call, at an annotation cost incommensurate with its readout. The content reference further shows that linearly readable correctness signal was present in the trace text all along---the structuring pipelines simply failed to retain it. The shared finding is not that ``graphs are worthless,'' but that ``the existence and sophistication of a graph are not, by themselves, validity evidence.'' Future work should satisfy the audit checklist of this paper before using structure for training, evaluation, or explanation. As the direction expands rapidly, establishing these auditing habits early matters all the more; otherwise, unvalidated structural proxies may become entrenched as default measurements through continued reuse.
+% \section*{Acknowledgments}
+% AAAI is especially grateful to Peter Patel Schneider for his work in implementing the original aaai.sty file, liberally using the ideas of other style hackers, including Barbara Beeton. We also acknowledge with thanks the work of George Ferguson for his guide to using the style and BibTeX files --- which has been incorporated into this document --- and Hans Guesgen, who provided several timely modifications, as well as the many others who have, from time to time, sent in suggestions on improvements to the AAAI style. We are especially grateful to Francisco Cruz, Marc Pujol-Gonzalez, and Mico Loretan for the improvements to the Bib\TeX{} and \LaTeX{} files made in 2020.
+%
+% The preparation of the \LaTeX{} and Bib\TeX{} files that implement these instructions was supported by Schlumberger Palo Alto Research, AT\&T Bell Laboratories, Morgan Kaufmann Publishers, The Live Oak Press, LLC, and AAAI Press. Bibliography style changes were added by Sunil Issar. \verb+\+pubnote was added by J. Scott Penberthy. George Ferguson added support for printing the AAAI copyright slug. Additional changes to aaai2027.sty and aaai2027.bst have been made by Francisco Cruz, Marc Pujol-Gonzalez, and Mico Loretan.
 
 \bibliography{aaai2027}
-
-% Check whether the conference requires a reproducibility checklist to be included in the paper.
-% If so, you can uncomment the following line and ajust the path to include it.
-% \input{ReproducibilityChecklist.tex}
 
 \end{document}
