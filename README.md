@@ -15,7 +15,7 @@ Quality*.
 | `exp_tda_prm800k/` | TDA features on the same PRM800K substitutions (paper segmentation + matched-step variants) |
 | `exp_lcot2tree_trace_pairs/` | LCoT2Tree five-stage annotation (DeepSeek V4 Flash) + GATv2 readers |
 | `exp_simple_baselines_trace_pairs/` | Length-only / Length4 / Format5 OLS baselines |
-| `exp_supplementary_stats/` | Ordering decompositions, conditional win rates, coverage attrition, collapse-determinism checks; generates the paper's tables (including the main unified audit matrix) under `aaai27/tables/` |
+| `aaai27/tables/generate_audit_tables.py` | Computes the supplementary statistics (ordering decompositions, conditional win rates, coverage attrition, collapse-determinism checks) from `experiment_outputs/` and renders every paper table, including the main unified audit matrix |
 | `trace_structure_trend/` | Literature-trend figure and the reviewed paper list |
 | `aaai27/` | Paper LaTeX source, figures, generated tables, reproducibility checklist |
 
@@ -68,8 +68,16 @@ build uses `DEEPSEEK_API_KEY`.
 
 ## Regenerating paper tables and figures
 
+Two generators under `aaai27/` produce every figure and table the
+manuscript includes; each writes a manifest with input/output hashes.
+The tables generator also owns the supplementary statistics: it reads the
+published `experiment_outputs/exp_supplementary_stats/supplementary_stats.json`
+when present and recomputes it from the raw per-pair results (a few minutes
+of bootstrapping, plus the collapse-determinism assertions) when the file is
+missing or `--recompute` is passed.
+
 ```bash
-bash exp_supplementary_stats/run.sh      # writes aaai27/tables/*.tex
+python aaai27/tables/generate_audit_tables.py    # writes aaai27/tables/*.tex
 python aaai27/figures/generate_statistical_figures.py
 ```
 

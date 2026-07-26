@@ -4,7 +4,7 @@
 % TODO：翻译为英文，按照偏aiii学术的文采来翻译。翻译后检查所有的aconym，看看是否首次全称了。翻译时后验翻译成后处理，post-hoc之类的。
 % TODO：查看所有代码，看看是否都为英文的了
 % TODO：手动检查所有数据是否有复制粘贴错误
-
+% TODO：删除下代码中的不相关的内容
 % TODO：重新阅读两遍英文的论文
 % TODO：附录中的ref号码要对齐
 % TODO：最最后再考虑重画，按照“更准确地说，它们暴露了从 trace 到 quality claim 的三个不同瓶颈位置。”gpt的意思。
@@ -55,7 +55,7 @@
 \begin{figure}[t]
     \centering
     \includegraphics[width=\columnwidth]{figures/trace_structure_research_trend.pdf}
-    \caption{post-hoc推理轨迹研究趋势。绿色标注为背景 milestone，不计入 75 篇统计；黄色标注为本文重点研究对象；代码仓库中包含该论文列表。}
+    \caption{post-hoc推理轨迹研究趋势。代码仓库中包含该论文列表与收录标准。}
     \label{fig:research-trend}
 \end{figure}
 
@@ -73,7 +73,7 @@ Chain-of-Thought（CoT）使语言模型显式展开中间计算\cite{wei2022cha
     \label{fig:pipeline}
 \end{figure*}
 
-然而该方向的研究却暗含风险。已有工作通常把自由文本转换成 latent graph、persistent topology 或 semantic tree等 \cite{wang2024understandingreasoningabilitylanguage,minegishi2025topologyreasoningunderstandinglarge,tan2025shapereasoningtopologicalanalysis,jiang-etal-2025-makes,wang2026sarloptimizingpathreasoning}。
+已有工作通常把自由文本转换成 latent graph、persistent topology 或 semantic tree等 \cite{wang2024understandingreasoningabilitylanguage,minegishi2025topologyreasoningunderstandinglarge,tan2025shapereasoningtopologicalanalysis,jiang-etal-2025-makes,wang2026sarloptimizingpathreasoning}。
 这些方法的原始目标可能不相同，但都经历一条相似管线：切分长文本，表示局部片段，构造节点与边，再将复杂对象读出为标量或预测，如图\ref{fig:pipeline}所示。这里隐藏着一个关键跳跃：\emph{能够构图，不等于该图测量了 reasoning quality。} 自由文本trace没有天然给出稳定的 step、dependency 或 function label；每一次切分、embedding、聚类和标注都可能压缩任务信息、放大风格因素，并产生额外成本。举一个现实的例子，比如“Let’s denote the slope as $m$. However, vertical lines might need separate consideration. Alternatively, we can write $l$ in parametric form.” 如果按照标点符号可能划分为三个步骤；而如果按discourse marker，\texttt{Alternatively} 切分，则可能只得到两个步骤。用昂贵的模型或人工来进行切分也难以形成agreement。
 
 本文审计三种复杂度逐步增加的代表性范式：SARL 的无训练 transition-graph 标量 reward\cite{wang2026sarloptimizingpathreasoning}、The Shape of Reasoning 的监督式 persistent-homology reader\cite{tan2025shapereasoningtopologicalanalysis}，以及 LCoT2Tree 的语言模型语义树加图神经网络\cite{jiang-etal-2025-makes}——一条从无训练标量到昂贵语义中介的复杂度阶梯，管线细节见各审计小节。我们将看到，三种方法的失效恰好落在这条共同管线的三个不同环节——结构构造、标量读出与外部效度——这一定位构成本文的组织主线。
