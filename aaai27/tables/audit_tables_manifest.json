@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-07-26T07:05:04.865535+00:00",
+  "generated_at_utc": "2026-07-26T07:58:09.576525+00:00",
   "generator": "generate_audit_tables.py",
   "inputs": {
     "experiment_outputs/exp_lcot2tree_trace_pairs/results_acemath-mixed.jsonl": {
@@ -87,8 +87,8 @@
       "sha256": "8b45351775103ba70c5b0faaa12faa73c7f705c4b89b45d39211ab752d9f2a5d"
     },
     "experiment_outputs/exp_supplementary_stats/supplementary_stats.json": {
-      "bytes": 36972,
-      "sha256": "85153842e4e7a7b6362d8cd530ef90c0d7ec70d8565f7515c27f37d9568e9d41"
+      "bytes": 40748,
+      "sha256": "647172c56dfad5fbfe83b94c1e907a42ee5835b6a162ea71d27bb1d454699188"
     },
     "experiment_outputs/exp_tda_prm800k/summary.json": {
       "bytes": 16805,
@@ -141,14 +141,15 @@
       "sha256": "73c46fc756af45d8372438197cbf2b6a6181e517f858a82abbc1bd52ba4b96dc"
     },
     "table_unified_audit.tex": {
-      "bytes": 3023,
-      "sha256": "a8159dc3b67e955a61699bab0efba1538022dd4cd50daf05bb9bd64905af6ee1"
+      "bytes": 3195,
+      "sha256": "2d14e9c80ac306beeb9e4956b5efe5fc9ad4f69f5beb8f466d958d08a97aae07"
     }
   },
   "tables": [
     "decomposition",
     "attrition",
     "prm800k-substitution",
-    "unified-audit"
+    "unified-audit",
+    "pair-resampling"
   ]
 }

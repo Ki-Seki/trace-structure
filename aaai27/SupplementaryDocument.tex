@@ -50,6 +50,7 @@ SARL & 构图与读出 & $k{=}\max(2,\lfloor\sqrt{n}\rfloor)$ KMeans（seed 42�
 \midrule
 TDA & 切分与嵌入 & 官方清理 + 行内句末切分；\texttt{all-mpnet-base-v2}@\texttt{e8c3b32} \\
 TDA & 结构与读出 & 余弦距离 Vietoris--Rips；$H_0/H_1$ 28 维摘要；OLS + 分组五折 OOF \\
+TDA & alignment 复现 & step 级 SW（嵌入余弦匹配，$\gamma\in\{0.25,0.5,1.0\}$）；gold 取自 \texttt{OpenR1-Math-220k}@\texttt{e4e141e}，join 命中 2,000/2,000 \\
 \midrule
 LCoT2Tree & 官方实现 & \texttt{GangweiJiang/LCoT2Tree}@\texttt{0681bc5}；prompts 逐字一致并附 SHA-256 \\
 LCoT2Tree & annotator & DeepSeek V4 Flash 官方 API（temperature 0.6，thinking 关闭；原文 V3 已下线） \\

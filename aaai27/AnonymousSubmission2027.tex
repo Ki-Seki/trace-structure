@@ -132,7 +132,7 @@ score collision 主要用于暴露结构读出的分辨率。PairAcc 把碰撞�
 
 \subsection{简单基线。}
 
-我们在每个数据配置统一选中的完整 cohort 上训练三类固定 OLS readers，这些baseline 不依赖 embedding、图构造或生成式标注。Length-only 仅使用 Qwen tokenizer 计算的 reasoning token count；Length4 使用 reasoning 字符数、词数、固定切分规则下的 step 数和平均 step 字符数；Format5 使用 final cue 位置、boxed 位置、word entropy、unique-word ratio 和 trigram repetition。三者都在相同的五折 grouped OOF 中训练，scaler 只在 training fold 拟合。
+我们在每个数据配置统一选中的完整 cohort 上训练三类固定 OLS readers，这些baseline 不依赖 embedding、图构造或生成式标注。Length-only 仅使用 Qwen tokenizer 计算的 reasoning token count；Length4 使用 reasoning 字符数、词数、固定切分规则下的 step 数和平均 step 字符数；Format5 使用 final cue 位置、boxed 位置、word entropy、unique-word ratio 和 trigram repetition。三者都在相同的五折 grouped OOF 中训练，scaler 只在 training fold 拟合。此外我们加入一个中等成本的内容参照 Embed-mean：对官方切分的 steps 做 MPNet 嵌入取均值，接同协议的线性 probe——它不构造任何结构，直接度量轨迹内容携带多少可线性读出的正误信号，用于区分``任务本身低信号''与``结构化丢失了信号''。
 
 表~\ref{tab:unified-audit} 将三个案例的方法专属结果、有效样本覆盖、诊断与成本放入同一坐标系，并在最后给出 full-cohort simple baselines 作为共同数据集参照。比例指标统一报告 5,000 次 problem bootstrap 的均值与标准差。
 
@@ -184,11 +184,11 @@ prefix curve 提供了第二个诊断。2,000 条 chosen trajectories 共形成 
 
 \section{TDA：拓扑摘要受轨迹规模支配且未稳定优于廉价基线}
 
-另一类典型的工作是将 reasoning steps 映射为语义点云，再以 persistent homology 描述其多尺度结构\cite{li2025understandingcottda,zhang2026tdarc}。以The Shape of Reasoning为例，它先清理轨迹中的数学分隔符与反斜线，逐行处理文本，再在句点后的空白处切成 steps，由 MPNet\cite{song2020mpnet} 将steps编码为 point cloud；随后构造 Vietoris--Rips filtration，从 $H_0/H_1$ persistence diagrams、Betti curves 与 persistence landscapes 中提取特征\cite{edelsbrunner2010computational,bubenik2015statistical}。最后用 OLS 预测轨迹与专家解答之间的 Smith--Waterman local alignment\cite{smith1981identification}，并把该 alignment 作为自动 trace-quality signal。既然 alignment 被用于代表解题轨迹与 gold solution 的一致程度，它潜在地蕴含 correctness 代理假设。本文直接用 correctness labels 检验两个问题：TDA features 是否在未见问题上正确排序同题正负轨迹；相较无需 embedding 的固定廉价 readers，是否形成跨域稳定优势。后一问题做两种对比：TDA28 作为单独 reader，以及把 TDA28 拼接到 Format5 之上、在同一分组 OOF 协议下训练的组合 reader——组合 reader 相对 Format5 单独的 PairAcc 变化即增量效度。
+另一类典型的工作是将 reasoning steps 映射为语义点云，再以 persistent homology 描述其多尺度结构\cite{li2025understandingcottda,zhang2026tdarc}。以The Shape of Reasoning为例，它先清理轨迹中的数学分隔符与反斜线，逐行处理文本，再在句点后的空白处切成 steps，由 MPNet\cite{song2020mpnet} 将steps编码为 point cloud；随后构造 Vietoris--Rips filtration，从 $H_0/H_1$ persistence diagrams、Betti curves 与 persistence landscapes 中提取特征\cite{edelsbrunner2010computational,bubenik2015statistical}。最后用 OLS 预测轨迹与专家解答之间的 Smith--Waterman local alignment\cite{smith1981identification}，并把该 alignment 作为自动 trace-quality signal。既然 alignment 被用于代表解题轨迹与 gold solution 的一致程度，它潜在地蕴含 correctness 代理假设。我们先在 OpenR1 上按原文口径复现该目标（step 级 MPNet 嵌入的余弦匹配 Smith--Waterman，gap 罚 $\gamma{=}0.5$，结论对 $\gamma\in\{0.25,1.0\}$ 稳健）：TDA28 特征在未见问题上确实可预测 alignment（OOF Spearman $\rho=0.31$），原文的正向结论得以复现；然而 alignment 本身几乎不携带 correctness 信息——正确与错误轨迹的平均 alignment 仅相差 0.008（0.397 对 0.390），其区分同题正误的 PairAcc 为 54.4\% $\pm$ 1.1，pooled AUC 仅 0.52。代理链条在原方法自己的目标处即已断裂。本文因此直接用 correctness labels 检验两个问题：TDA features 是否在未见问题上正确排序同题正负轨迹；相较无需 embedding 的固定廉价 readers，是否形成跨域稳定优势。后一问题做两种对比：TDA28 作为单独 reader，以及把 TDA28 拼接到 Format5 之上、在同一分组 OOF 协议下训练的组合 reader——组合 reader 相对 Format5 单独的 PairAcc 变化即增量效度。
 
 \subsection{相对廉价基线的优势未跨域保持}
 
-表~\ref{tab:unified-audit} 与图~\ref{fig:paired-margins} 展示了决定性结果。TDA 在四个配置上的 score collision rate 均为 0，这说明连续拓扑读出没有发生离散 score collapse；但能够给两条轨迹不同分数，并不意味着排序方向正确。统一审计表中，OpenR1 与 AceMath 上 Format5 高于 TDA，OpenCode 上 Length4 最高，而 agent 轨迹上 TDA 低于 Length-only 与 Format5。在图~\ref{fig:paired-margins} 的共同有效 cohort 上也只有 OpenCode 中 TDA 略高于 Format5，其余三个领域均更低。增量检验给出同样的结论：把 TDA28 特征拼接到 Format5 之上，相对 Format5 单独的 PairAcc 变化在四个配置上分别为 $-0.3$、$+2.4$、$+3.7$ 与 $-3.9$ 个百分点（95\% CI 分别跨零、$[0.4,4.4]$、$[1.3,6.0]$ 与跨零）——个别域内存在小幅增量，但方向随领域翻转。因此，无论作为单独 reader 还是作为增量特征，当前 TDA 表示都没有形成相对固定廉价 readers 的跨域稳定优势。
+表~\ref{tab:unified-audit} 与图~\ref{fig:paired-margins} 展示了决定性结果。TDA 在四个配置上的 score collision rate 均为 0，这说明连续拓扑读出没有发生离散 score collapse；但能够给两条轨迹不同分数，并不意味着排序方向正确。统一审计表中，OpenR1 与 AceMath 上 Format5 高于 TDA，OpenCode 上 Length4 最高，而 agent 轨迹上 TDA 低于 Length-only 与 Format5。在图~\ref{fig:paired-margins} 的共同有效 cohort 上也只有 OpenCode 中 TDA 略高于 Format5，其余三个领域均更低。增量检验给出同样的结论：把 TDA28 特征拼接到 Format5 之上，相对 Format5 单独的 PairAcc 变化在四个配置上分别为 $-0.3$、$+2.4$、$+3.7$ 与 $-3.9$ 个百分点（95\% CI 分别跨零、$[0.4,4.4]$、$[1.3,6.0]$ 与跨零）——个别域内存在小幅增量，但方向随领域翻转。Embed-mean 参照进一步收紧结论：它在 AceMath 与 OpenCode 上达到 66.8\% 与 65.8\%，为全部 reader 中最高——可线性读出的内容信号存在，只是结构化管线没有保留它；纳入该参照后，四个配置上没有任何结构方法超过无结构读出的最大值。因此，无论作为单独 reader 还是作为增量特征，当前 TDA 表示都没有形成相对无结构参照的跨域稳定优势。
 
 \subsection{拓扑摘要对轨迹规模的结构性依赖}
 

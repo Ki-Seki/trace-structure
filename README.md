@@ -15,6 +15,9 @@ Quality*.
 | `exp_tda_prm800k/` | TDA features on the same PRM800K substitutions (paper segmentation + matched-step variants) |
 | `exp_lcot2tree_trace_pairs/` | LCoT2Tree five-stage annotation (DeepSeek V4 Flash) + GATv2 readers |
 | `exp_simple_baselines_trace_pairs/` | Length-only / Length4 / Format5 OLS baselines |
+| `exp_embed_mean_trace_pairs/` | Mean-pooled MPNet step-embedding probe (mid-cost content reference) |
+| `exp_tda_alignment/` | Reproduces The-Shape-of-Reasoning's Smith-Waterman alignment objective on OpenR1 and tests alignment itself as a correctness proxy |
+| `exp_pair_resampling/` | Rebuilds the pairs under alternative SHA-256 salts and re-scores SARL/TDA/baselines for rank stability |
 | `aaai27/tables/generate_audit_tables.py` | Computes the supplementary statistics (ordering decompositions, conditional win rates, coverage attrition, collapse-determinism checks) from `experiment_outputs/` and renders every paper table, including the main unified audit matrix |
 | `trace_structure_trend/` | Literature-trend figure and the reviewed paper list |
 | `aaai27/` | Paper LaTeX source, figures, generated tables, reproducibility checklist |
