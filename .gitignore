@@ -19,3 +19,6 @@ __pycache__/
 *.xdv
 *.pdf
 *.synctex.gz
+
+# Resampled pair snapshots are derived data (rebuilt by exp_pair_resampling/run.sh)
+exp_pair_resampling/data/

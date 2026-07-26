@@ -50,10 +50,16 @@ MEMORY_ESTIMATE_MULTIPLIER = 24
 MEMORY_BUDGET_FRACTION = 0.60
 SINGLE_TASK_LIMIT_FRACTION = 0.70
 SEGMENTATION_VERSION = "paper_line_period_v1_with_reasoning_block_extraction"
-OUTPUT_DIR = (
-    Path(__file__).resolve().parents[1]
-    / "experiment_outputs"
-    / "exp_tda_trace_pairs"
+DATASET_SNAPSHOT_ENV = "REASONING_TRACE_PAIRS_SNAPSHOT"
+OUTPUT_DIR = Path(
+    os.environ.get(
+        "TDA_TRACE_PAIRS_OUTPUT_DIR",
+        str(
+            Path(__file__).resolve().parents[1]
+            / "experiment_outputs"
+            / "exp_tda_trace_pairs"
+        ),
+    )
 )
 TEMP_ROOT = (
     Path(os.environ.get("TDA_TEMP_ROOT", Path.home() / "trace-structure-tmp"))
@@ -631,6 +637,11 @@ def fixed_run_signature(subset: str) -> dict[str, Any]:
         "format_features": list(FORMAT_FEATURES),
         "readers": list(READER_FEATURES),
         "package_versions": package_versions(),
+        **(
+            {"dataset_snapshot": str(Path(snapshot).expanduser().resolve())}
+            if (snapshot := os.environ.get(DATASET_SNAPSHOT_ENV))
+            else {}
+        ),
     }
 
 
@@ -855,13 +866,30 @@ def publish_results(records: list[dict[str, Any]], local_path: Path, final_path:
 
 def main() -> None:
     args = parse_args()
-    print(f"Loading {DATASET_ID} config={args.subset} revision={DATASET_REVISION}")
-    dataset = load_dataset(
-        DATASET_ID,
-        args.subset,
-        split="train",
-        revision=DATASET_REVISION,
-    )
+    snapshot_value = os.environ.get(DATASET_SNAPSHOT_ENV)
+    if snapshot_value:
+        snapshot = Path(snapshot_value).expanduser().resolve()
+        data_files = sorted((snapshot / args.subset).glob("*.parquet"))
+        if not data_files:
+            raise FileNotFoundError(
+                f"No Parquet files found for {args.subset} under {snapshot}"
+            )
+        print(f"Using {len(data_files)} local Parquet file(s) from {snapshot}")
+        dataset = load_dataset(
+            "parquet",
+            data_files={"train": [str(p) for p in data_files]},
+            split="train",
+        )
+    else:
+        print(
+            f"Loading {DATASET_ID} config={args.subset} revision={DATASET_REVISION}"
+        )
+        dataset = load_dataset(
+            DATASET_ID,
+            args.subset,
+            split="train",
+            revision=DATASET_REVISION,
+        )
     selected = select_groups(dataset, args.max_groups)
     selected_rows = [dict(row) for row in selected]
     for row in selected_rows:
