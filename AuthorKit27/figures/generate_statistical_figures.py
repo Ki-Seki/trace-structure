@@ -13,6 +13,7 @@ from typing import Any, Iterable
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib import font_manager
 from matplotlib.patches import FancyBboxPatch
 
 
@@ -61,6 +62,19 @@ MARGIN_METHODS = (
 )
 MARGIN_DISPLAY_LIMIT = 4.0
 MARGIN_ASINH_SCALE = 0.25
+
+# Row labels for the TDA heatmap; the H0/H1 prefix is carried by the
+# brackets drawn beside the rows instead of repeated in every label.
+HOMOLOGY_SHORT_LABELS = {
+    "h0 count": "Count",
+    "h0 entropy": "Entropy",
+    "h0 total lifetime": "Total lifetime",
+    "h1 count": "Count",
+    "h1 entropy": "Entropy",
+    "h1 total lifetime": "Total lifetime",
+    "h1 betti peak": "Betti peak",
+    "h1 landscape mean": "Landscape mean",
+}
 
 TREND_PERIODS = (
     "22H1", "22H2", "23H1", "23H2", "24H1", "24H2", "25H1", "25H2", "26H1",
@@ -118,6 +132,16 @@ def apply_style() -> None:
             "axes.unicode_minus": False,
         }
     )
+    # matplotlib falls back silently when a named font is missing, which
+    # would ship figures set in a font that does not match the paper body.
+    resolved = font_manager.findfont(
+        font_manager.FontProperties(family="serif"), fallback_to_default=False
+    )
+    if "termes" not in Path(resolved).name.lower():
+        raise RuntimeError(
+            f"TeX Gyre Termes is not installed (serif resolved to {resolved}); "
+            "install it into ~/.fonts and clear ~/.cache/matplotlib"
+        )
 
 
 def read_json(path: Path) -> dict[str, Any]:
@@ -140,6 +164,24 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: handle.read(4 * 1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _relative_luminance(rgba: tuple[float, ...]) -> float:
+    return 0.299 * rgba[0] + 0.587 * rgba[1] + 0.114 * rgba[2]
+
+
+def _shrink_to_fit(fig: plt.Figure, labels: list, budget_inches: float) -> None:
+    """Step tick labels down until the widest clears its column."""
+    renderer = fig.canvas.get_renderer()
+    for _ in range(30):
+        widest = max(
+            label.get_window_extent(renderer).width / fig.dpi
+            for label in labels
+        )
+        if widest <= budget_inches:
+            return
+        for label in labels:
+            label.set_fontsize(label.get_fontsize() - 0.1)
 
 
 def style_axis(ax: plt.Axes, axis: str = "x") -> None:
@@ -783,46 +825,102 @@ def make_tda_figure(
             for feature in features
         ]
     )
-    fig, axis = plt.subplots(figsize=(3.35, 2.05))
     sequential_blue = mpl.colors.LinearSegmentedColormap.from_list(
-        "audit_blues", ["#EDF3FA", "#3A78A8", "#1F3B63"]
+        "audit_blues", ["#EDF4FA", "#4B7EA6", "#0F2C47"]
     )
-    image = axis.imshow(
-        matrix,
-        aspect="auto",
-        cmap=sequential_blue,
-        vmin=0.70,
-        vmax=1.0,
-        interpolation="nearest",
-    )
-    axis.set_xticks(np.arange(len(CONFIGS)), [label for _, label in CONFIGS])
-    feature_labels = [
-        feature.replace("_", " ").replace("total life", "total lifetime")
-        for feature in features
+    lightness = [
+        _relative_luminance(sequential_blue(t)) for t in np.linspace(0, 1, 24)
     ]
-    axis.set_yticks(np.arange(len(features)), feature_labels)
-    axis.tick_params(axis="x", labelsize=6.4, length=0)
-    axis.tick_params(axis="y", labelsize=6.2, length=0)
+    if (np.diff(lightness) > 0.004).any():
+        raise AssertionError("heatmap ramp must darken monotonically")
+    norm = mpl.colors.Normalize(0.70, 1.0)
+
+    fig, axis = plt.subplots(figsize=(3.35, 2.2))
+    left, right, top, bottom = 0.30, 0.845, 0.965, 0.115
+    fig.subplots_adjust(left=left, right=right, top=top, bottom=bottom)
+    axis.pcolormesh(
+        np.arange(len(CONFIGS) + 1),
+        np.arange(len(features) + 1),
+        matrix,
+        cmap=sequential_blue,
+        norm=norm,
+        edgecolors=COLORS["paper"],
+        linewidth=1.9,
+    )
+    axis.set_xlim(0, len(CONFIGS))
+    axis.set_ylim(0, len(features))
+    axis.invert_yaxis()
     for row_index in range(matrix.shape[0]):
         for column_index in range(matrix.shape[1]):
             value = matrix[row_index, column_index]
-            text_color = "white" if value > 0.90 else COLORS["ink"]
+            cell = sequential_blue(norm(value))
             axis.text(
-                column_index,
-                row_index,
+                column_index + 0.5,
+                row_index + 0.5,
                 f"{value:.2f}",
                 ha="center",
                 va="center",
-                fontsize=6.7,
-                color=text_color,
+                fontsize=6.5,
+                fontweight="bold",
+                color="white" if _relative_luminance(cell) < 0.56
+                else COLORS["ink"],
             )
-    colorbar = fig.colorbar(image, ax=axis, fraction=0.055, pad=0.025)
-    colorbar.set_label("Spearman $\\rho$", fontsize=6.8)
-    colorbar.set_ticks([0.70, 0.80, 0.90, 1.00])
-    colorbar.ax.tick_params(labelsize=6.6)
+    # The homology prefix moves out of every row label and into the brackets.
+    feature_labels = [
+        HOMOLOGY_SHORT_LABELS[
+            feature.replace("_", " ").replace("total life", "total lifetime")
+        ]
+        for feature in features
+    ]
+    axis.set_yticks(np.arange(len(features)) + 0.5, feature_labels)
+    axis.set_xticks(
+        np.arange(len(CONFIGS)) + 0.5,
+        [label for _, label in CONFIGS],
+        fontweight="bold",
+    )
+    axis.tick_params(axis="x", labelsize=6.2, length=0, pad=2.0)
+    axis.tick_params(axis="y", labelsize=6.3, length=0, pad=2.0)
     for spine in axis.spines.values():
         spine.set_visible(False)
-    fig.subplots_adjust(left=0.34, right=0.90, top=0.97, bottom=0.14)
+    _shrink_to_fit(fig, axis.get_xticklabels(),
+                   0.92 * (right - left) / len(CONFIGS) * fig.get_figwidth())
+    axis.plot([0, len(CONFIGS)], [3, 3], color="#B9BFC4", lw=0.6, zorder=6)
+
+    plot_height = top - bottom
+    for first, last, label, tone in (
+        (0, 3, "$H_0$", sequential_blue(0.45)),
+        (3, len(features), "$H_1$", sequential_blue(0.95)),
+    ):
+        y_high = top - plot_height * (first / len(features)) - 0.004
+        y_low = top - plot_height * (last / len(features)) + 0.004
+        fig.add_artist(
+            mpl.lines.Line2D(
+                [0.022, 0.022], [y_low, y_high], color=tone, lw=2.4,
+                solid_capstyle="round",
+            )
+        )
+        fig.text(
+            0.048,
+            (y_low + y_high) / 2,
+            label,
+            fontsize=7.4,
+            fontweight="bold",
+            color=tone,
+            ha="left",
+            va="center",
+        )
+
+    colorbar = fig.colorbar(
+        mpl.cm.ScalarMappable(cmap=sequential_blue, norm=norm),
+        ax=axis,
+        fraction=0.045,
+        pad=0.03,
+    )
+    colorbar.set_label("Spearman's $\\rho$", fontsize=6.4, rotation=90,
+                       labelpad=4)
+    colorbar.set_ticks([0.70, 0.80, 0.90, 1.00])
+    colorbar.ax.tick_params(labelsize=6.0, length=2, color=COLORS["grid"])
+    colorbar.outline.set_visible(False)
 
     outputs, output_metadata = save_figure(
         fig, "tda_cardinality_coupling", output_dir

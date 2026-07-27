@@ -2,5 +2,45 @@
   "latex-workshop.latex.recipe.default": "latexmk",
   "latex-workshop.latex.autoBuild.run": "onSave",
   "latex-workshop.latex.autoBuild.cleanAndRetry.enabled": false,
-  "latex-workshop.latex.autoClean.run": "onSucceeded"
+  "latex-workshop.latex.autoClean.run": "onSucceeded",
+  // TeX Live lives in /home (the devbox root filesystem is reset on restart).
+  // The extension does not read ~/.bashrc, so the tools carry PATH themselves.
+  "latex-workshop.latex.tools": [
+    {
+      "name": "latexmk",
+      "command": "latexmk",
+      "args": [
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "-pdf",
+        "-outdir=%OUTDIR%",
+        "%DOC%"
+      ],
+      "env": {
+        "PATH": "/home/coder/texlive/2026/bin/x86_64-linux:/usr/local/bin:/usr/bin:/bin"
+      }
+    },
+    {
+      "name": "pdflatex",
+      "command": "pdflatex",
+      "args": [
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "%DOC%"
+      ],
+      "env": {
+        "PATH": "/home/coder/texlive/2026/bin/x86_64-linux:/usr/local/bin:/usr/bin:/bin"
+      }
+    },
+    {
+      "name": "bibtex",
+      "command": "bibtex",
+      "args": ["%DOCFILE%"],
+      "env": {
+        "PATH": "/home/coder/texlive/2026/bin/x86_64-linux:/usr/local/bin:/usr/bin:/bin"
+      }
+    }
+  ]
 }

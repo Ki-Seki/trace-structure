@@ -5,7 +5,7 @@
     "tda",
     "trend"
   ],
-  "generated_at_utc": "2026-07-26T13:26:11.784680+00:00",
+  "generated_at_utc": "2026-07-27T15:11:49.399981+00:00",
   "generator": "generate_statistical_figures.py",
   "hf_dataset": "Ki-Seki/trace-structure-exp",
   "hf_revision": "14d739a7d750314239801ebc938d6b5c0b441241",
@@ -122,7 +122,7 @@
   "outputs": {
     "paired_margin_distributions.pdf": {
       "bytes": 52332,
-      "sha256": "da39f1552d505c65d704562820cbb9a3154249e586481894037a1769c5178135"
+      "sha256": "ab17ef3379ac99abf7d5c86b8e7afa5639ed3dec5faa061a26070a83b78ce72f"
     },
     "paired_margin_distributions.png": {
       "bytes": 193245,
@@ -130,23 +130,23 @@
     },
     "sarl_prm800k_sensitivity.pdf": {
       "bytes": 17924,
-      "sha256": "f71aed97913389d99f04d8a62db583ca8b7162b200dd5df81ab161f510839464"
+      "sha256": "cc4e68b5212ff80262a464a4bb888ac4a207936830bf1a35bfe4944a7776caf5"
     },
     "sarl_prm800k_sensitivity.png": {
       "bytes": 76005,
       "sha256": "a881bab062fb6c2ec92bc3bbb740c0574ea51e12e509b0f09116bd75a56c1ed1"
     },
     "tda_cardinality_coupling.pdf": {
-      "bytes": 22512,
-      "sha256": "505816236ef4d1e9f838aa78744d206dba831fc694aad7639c85e3c3c89c8f00"
+      "bytes": 31295,
+      "sha256": "1f4e9dc4848be8ccb83707e473738b4bd5cd2e18f6d733e2afe64162171f7958"
     },
     "tda_cardinality_coupling.png": {
-      "bytes": 92800,
-      "sha256": "f94408cb2f33c1ec306caf1508f0eb717e4599d84fac12eb02423d2284dd905a"
+      "bytes": 90719,
+      "sha256": "990a8396a1d0311ebcd6b88573078a5fd80ae840294b9ed54c5373743689b022"
     },
     "trace_structure_research_trend.pdf": {
       "bytes": 26604,
-      "sha256": "4b943e987d8f7cee0f9adf9914b846f6b5d3fffc828eabab6904f132b2db94a4"
+      "sha256": "0f25680918a6faab707250198af47df6c16d68a7565c8d41013fc09c408ac1de"
     },
     "trace_structure_research_trend.png": {
       "bytes": 84384,

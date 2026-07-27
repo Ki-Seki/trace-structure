@@ -71,11 +71,14 @@ BOOTSTRAP_SAMPLES = 5_000
 BOOTSTRAP_SEED = 42
 TIE_TOLERANCE = 1e-12
 GATV2_SEEDS = ("42", "43", "44", "45", "46")
+# Fixed column widths rather than tabularx: tabularx re-reads the body, and
+# that pass breaks on the rotated \multirow labels below. The four data
+# columns are sized so the row plus \tabcolsep gutters fills \textwidth.
 UNIFIED_COLUMN_SPEC = (
-    "\\begin{tabularx}{\\textwidth}"
+    "\\begin{tabular}"
     "{>{\\centering\\arraybackslash}p{0.025\\textwidth} "
     ">{\\raggedright\\arraybackslash}p{0.25\\textwidth} "
-    "*{4}{>{\\centering\\arraybackslash}X}}"
+    "*{4}{>{\\centering\\arraybackslash}p{0.158\\textwidth}}}"
 )
 
 
@@ -915,7 +918,7 @@ def make_unified_audit_table(output_dir: Path) -> tuple[Path, set[Path]]:
         )
     )
     lines.append("\\bottomrule")
-    lines.append("\\end{tabularx}")
+    lines.append("\\end{tabular}")
     path = output_dir / "table_unified_audit.tex"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path, {SUPPLEMENTARY_PATH, *lcot_sources}
