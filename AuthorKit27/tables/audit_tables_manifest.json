@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-07-27T15:13:55.163118+00:00",
+  "generated_at_utc": "2026-07-27T19:04:31.691685+00:00",
   "generator": "generate_audit_tables.py",
   "inputs": {
     "experiment_outputs/exp_lcot2tree_trace_pairs/summary_acemath-mixed.json": {
@@ -37,8 +37,8 @@
       "sha256": "62f4913b319b711ddc75817665ce6707440a7c27740543c709d9c9919ec93d51"
     },
     "table_unified_audit.tex": {
-      "bytes": 2696,
-      "sha256": "fdc2c840d59e29690252a50d0f34a1ec22d5abe49288fbb34744feb9d2c23f75"
+      "bytes": 2512,
+      "sha256": "5bac4718e10bb4a11959ea9a29c58f265b2cd5a1c105775a527c2f0d6bf10873"
     }
   },
   "tables": [

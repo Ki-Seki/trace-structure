@@ -831,21 +831,15 @@ def make_unified_audit_table(output_dir: Path) -> tuple[Path, set[Path]]:
     )
     lines.append("\\midrule")
 
-    # TDA: PairAcc, Collision (uniformly zero), Valid pairs.
+    # TDA: PairAcc and Valid pairs. Collisions are uniformly zero here, so
+    # the rate is stated once in the caption instead of costing a table row.
     lines += unified_metric_row(
         "TDA PairAcc (\\%)", unified_metric_cells(decomposition, "TDA", "PairAcc")
-    )
-    max_tda_tie = max(
-        decomposition["TDA"][subset]["tie_rate"] for subset in SUBSETS
-    )
-    lines.append(
-        "& TDA Collision rate (\\%) & \\multicolumn{4}{c}"
-        f"{{{format_rate(max_tda_tie)} across all configurations}} \\\\"
     )
     lines.append("\\cdashline{2-6}[0.4pt/2pt]")
     lines.append(
         unified_group_close(
-            "TDA", 3, unified_static_row("Valid pairs", valid_cells("TDA"))
+            "TDA", 2, unified_static_row("Valid pairs", valid_cells("TDA"))
         )
     )
     lines.append("\\midrule")
@@ -899,21 +893,11 @@ def make_unified_audit_table(output_dir: Path) -> tuple[Path, set[Path]]:
             f"{reader} PairAcc (\\%)",
             unified_metric_cells(decomposition, reader, "PairAcc"),
         )
-    max_baseline_tie = max(
-        decomposition[reader][subset]["tie_rate"]
-        for reader in baseline_readers
-        for subset in SUBSETS
-    )
-    lines.append(
-        "& Collision rate (\\%) & \\multicolumn{4}{c}"
-        f"{{At most {format_rate(max_baseline_tie)} across all readers and "
-        "configurations} \\\\"
-    )
     lines.append("\\cdashline{2-6}[0.4pt/2pt]")
     lines.append(
         unified_group_close(
-            "Baseline (Ours)",
-            len(baseline_readers) + 2,
+            "Baselines",
+            len(baseline_readers) + 1,
             unified_static_row("Valid pairs", valid_cells("Format5")),
         )
     )
