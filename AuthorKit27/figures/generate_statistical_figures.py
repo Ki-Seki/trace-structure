@@ -965,15 +965,15 @@ def make_trend_figure(
     output_dir: Path,
 ) -> tuple[list[Path], dict[str, Any], set[Path], dict[str, Any]]:
     values, csv_path = load_trend_counts()
-    fig_w, fig_h = 3.35, 2.35
+    fig_w, fig_h = 3.35, 2.00
     fig, ax = plt.subplots(figsize=(fig_w, fig_h))
     fig.subplots_adjust(left=0.015, right=0.995, top=0.99, bottom=0.115)
 
     ax.set_xlim(-0.75, 8.75)
-    ax.set_ylim(0, 43)
+    ax.set_ylim(0, 41)
     plot_w = fig_w * (0.995 - 0.015)
     plot_h = fig_h * (0.99 - 0.115)
-    aspect = (43 / plot_h) / (9.5 / plot_w)
+    aspect = (41 / plot_h) / (9.5 / plot_w)
 
     for x, value in enumerate(values):
         if value > 0:
@@ -987,37 +987,34 @@ def make_trend_figure(
                     fontsize=6, color=TREND_SLATE)
 
     # Headline badge
-    ax.text(-0.55, 42.2, f"{TREND_TOTAL} studies", ha="left", va="top",
+    ax.text(-0.55, 40.4, f"{TREND_TOTAL} studies", ha="left", va="top",
             fontsize=10, fontweight="bold", color=TREND_BAR_DARK)
-    ax.text(1.5, 41.8, "through Jun 2026", ha="left", va="top",
+    ax.text(1.5, 40.0, "through Jun 2026", ha="left", va="top",
             fontsize=6.6, color=TREND_SLATE)
-    ax.text(-0.55, 38.4, "new post-hoc trace-structure papers per half-year",
+    ax.text(-0.55, 36.8, "new post-hoc trace-structure papers per half-year",
             ha="left", va="top", fontsize=6.2, color=TREND_SLATE_SOFT,
             style="italic")
 
-    # Legend box: milestone pins and audited-method dots
-    ax.add_patch(FancyBboxPatch(
-        (-0.55, 27.8), 3.95, 8.0, boxstyle="round,pad=0,rounding_size=0.12",
-        linewidth=0.8, edgecolor="#C9D6E8", facecolor="white", zorder=4,
-    ))
-    ax.plot([-0.3], [33.8], marker="D", markersize=3.0, zorder=5,
+    # Legend on one line: a boxed two-row key left too much empty space here.
+    legend_y = 32.6
+    ax.plot([-0.45], [legend_y], marker="D", markersize=3.0, zorder=5,
             markerfacecolor="white", markeredgecolor=TREND_SLATE,
             markeredgewidth=0.8)
-    for offset, color in ((-0.3, TREND_MAGENTA), (-0.14, TREND_AMBER),
-                          (0.02, TREND_GREEN)):
-        ax.plot([offset], [29.9], marker="o", markersize=3.4, zorder=5,
+    ax.text(-0.28, legend_y, "context milestones (not counted)", ha="left",
+            va="center", fontsize=6.2, color=TREND_SLATE, zorder=5)
+    for offset, color in ((3.30, TREND_MAGENTA), (3.46, TREND_AMBER),
+                          (3.62, TREND_GREEN)):
+        ax.plot([offset], [legend_y], marker="o", markersize=3.4, zorder=5,
                 markerfacecolor=color, markeredgecolor="white",
                 markeredgewidth=0.7)
-    ax.text(-0.1, 33.8, "context milestones (not counted)", ha="left",
-            va="center", fontsize=6.2, color=TREND_SLATE, zorder=5)
-    ax.text(0.22, 29.9, "methods audited in this paper", ha="left",
+    ax.text(3.80, legend_y, "methods audited in this paper", ha="left",
             va="center", fontsize=6.2, color=TREND_SLATE, zorder=5)
 
     # Context milestones: staircase event stems with baseline pins
     milestones = [
-        ("CoT", 0.0, 0.4, 20.0, "center", 0.0),
-        ("GRPO", 4.0, 4.4, 16.0, "center", 4.0),
-        ("DPSK-R1", 5.5, 0.4, 10.4, "right", 5.62),
+        ("CoT", 0.0, 0.4, 25.4, "center", 0.0),
+        ("GRPO", 4.0, 4.4, 19.2, "center", 4.0),
+        ("DPSK-R1", 5.5, 0.4, 14.4, "right", 5.62),
     ]
     for label, x_stem, y_from, y_to, ha, x_label in milestones:
         ax.plot([x_stem, x_stem], [y_from, y_to], color=TREND_SLATE_SOFT,
@@ -1029,14 +1026,14 @@ def make_trend_figure(
                 fontsize=7.2, color=TREND_SLATE, fontweight="bold")
 
     # Sparse-era note over the 2022H1--2024H2 stubs
-    ax.text(2.0, 6.6, "5 papers in 3 years", ha="center", va="bottom",
+    ax.text(2.0, 7.4, "5 papers in 3 years", ha="center", va="bottom",
             fontsize=6.4, color=TREND_SLATE, style="italic")
 
     # Audited methods, flagged with the pipeline-figure accents
     flags = [
-        ("LCoT2Tree", TREND_MAGENTA, 6, values[6], 4.3, 22.5, -0.25),
-        ("TDA", TREND_AMBER, 7, values[7], 6.05, 28.0, -0.25),
-        ("SARL", TREND_GREEN, 8, values[8], 7.05, 41.2, -0.18),
+        ("LCoT2Tree", TREND_MAGENTA, 6, values[6], 4.55, 27.4, -0.22),
+        ("TDA", TREND_AMBER, 7, values[7], 6.05, 28.6, -0.25),
+        ("SARL", TREND_GREEN, 8, values[8], 7.05, 39.4, -0.18),
     ]
     for label, color, x_bar, y_bar, x_text, y_text, rad in flags:
         ax.plot([x_bar], [y_bar], marker="o", markersize=4.6, zorder=6,
@@ -1061,7 +1058,7 @@ def make_trend_figure(
     # Axes: baseline only, direct labels carry the values
     ax.set_xticks(range(len(TREND_PERIODS)))
     ax.set_xticklabels(TREND_PERIODS, fontsize=6.4, color=TREND_SLATE)
-    ax.tick_params(axis="x", length=0, pad=2.5)
+    ax.tick_params(axis="x", length=0, pad=5.5)
     ax.set_yticks([])
     for spine in ("left", "right", "top"):
         ax.spines[spine].set_visible(False)

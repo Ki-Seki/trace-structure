@@ -43,6 +43,10 @@
 \usepackage{arydshln}
 
 \newcommand{\auditmetric}[2]{#1{\scriptsize\,$\pm$\,#2}}
+% Courier sets optically larger than the Times body face, so inline monospace
+% is stepped down to match it. The author kit sanctions a smaller size for
+% monospace ("footnotesize acceptable for monospace" in the listings block).
+\DeclareRobustCommand{\texttt}[1]{{\small\ttfamily #1}}
 
 %
 % Keep the \pdfinfo as shown here. There's no need
