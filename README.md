@@ -6,7 +6,7 @@ Audit code and paired trace benchmark tooling for *Post-Hoc Reasoning Trace Stru
 
 | Path | Purpose |
 | --- | --- |
-| `data_construction/` | Builds the 6,554 paired-trace benchmark configs and uploads them to `Ki-Seki/ReasoningTracePairs` |
+| `data_construction/` | Builds the 6,554 paired-trace benchmark configs from public upstream datasets |
 | `exp_sarl_trace_pairs/` | SARL graph reward on the four trace-pair configs |
 | `exp_sarl_prm800k/` | SARL reward on 2,000 controlled PRM800K local substitutions |
 | `exp_tda_trace_pairs/` | The-Shape-of-Reasoning TDA features + grouped OOF OLS readers |
@@ -17,32 +17,20 @@ Audit code and paired trace benchmark tooling for *Post-Hoc Reasoning Trace Stru
 | `exp_tda_alignment/` | Reproduces The-Shape-of-Reasoning's Smith-Waterman alignment objective on OpenR1 and tests alignment itself as a correctness proxy |
 | `trace_structure_trend/` | Reviewed paper list, inclusion criteria, and corpus validation behind the literature-trend figure |
 
-## Restoring experiment outputs from Hugging Face
+## Data access during anonymous review
 
-All experiment intermediate results are published in the dataset repo
-[`Ki-Seki/trace-structure-exp`](https://huggingface.co/datasets/Ki-Seki/trace-structure-exp).
-To restore them into the layout the analysis scripts expect:
+The anonymous code archive is available from this repository's download button.
+The prebuilt paired-trace benchmark and experiment outputs are hosted under an
+author-linked account, so their original repository identifiers and download links
+are withheld from the anonymous view. An anonymous data/output mirror is not yet
+available.
 
-```bash
-.venv/bin/hf download Ki-Seki/trace-structure-exp \
-  --repo-type dataset --local-dir experiment_outputs
-rm -rf experiment_outputs/.cache
-```
-
-Every `results_*.jsonl` row carries a `run_signature`; the experiment
-scripts refuse to resume onto outputs whose signature does not match the
-code, so a stale download fails loudly instead of mixing configurations.
-
-## Syncing new outputs back to Hugging Face
-
-After a run adds or refreshes files under `experiment_outputs/`:
-
-```bash
-.venv/bin/hf upload Ki-Seki/trace-structure-exp experiment_outputs . \
-  --repo-type dataset
-```
-
-(Requires a write token: `hf auth login`.)
+Dataset-owner identifiers shown as `[anonymized]` in the anonymous source archive
+are redacted placeholders, not working Hugging Face repository names. Running the
+experiments requires a separately configured copy of the paired-trace benchmark;
+the code archive alone does not include the benchmark or precomputed outputs.
+The `data_construction/` scripts retain the public upstream dataset references and
+the deterministic benchmark construction rules.
 
 ## Running the experiments
 
