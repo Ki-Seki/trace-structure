@@ -1,6 +1,9 @@
 # trace-structure
 
-Audit code and paired trace benchmark tooling for *Post-Hoc Reasoning Trace Structures Do Not Reliably Measure Reasoning Quality*.
+Code for the AAAI 2027 paper *Post-Hoc Reasoning Trace Structures Do Not Reliably Measure Reasoning Quality*: the audit experiments and the tooling that builds the paired-trace benchmark.
+
+- Benchmark: [`Ki-Seki/ReasoningTracePairs`](https://huggingface.co/datasets/Ki-Seki/ReasoningTracePairs)
+- Experiment outputs: [`Ki-Seki/trace-structure-exp`](https://huggingface.co/datasets/Ki-Seki/trace-structure-exp)
 
 ## Layout
 
@@ -63,3 +66,10 @@ python trace_structure_trend/generate_trace_structure_trend.py --check
 
 Checks the reviewed paper list against the inclusion protocol and refreshes
 its manifest (criteria, counts, and input hashes).
+
+## License
+
+The code is released under the [MIT License](LICENSE). It does not cover the
+paper sources and the AAAI author kit in `AuthorKit27/`. The benchmark
+configurations are derived from existing datasets and follow their licenses;
+see the dataset card.
