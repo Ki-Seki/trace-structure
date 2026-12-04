@@ -1,7 +1,7 @@
 % AAAI-27 Supplementary Document, submitted separately from the main paper.
 % Compile with: latexmk -pdf SupplementaryDocument
 \documentclass[letterpaper]{article}
-\usepackage[submission]{aaai2027}
+\usepackage{aaai2027}
 \usepackage[hyphens]{url}
 \urlstyle{rm}
 \def\UrlFont{\rm}
@@ -14,8 +14,18 @@
 }
 
 \title{Supplementary Document:\\Post-Hoc Reasoning Trace Structures Do Not Reliably Measure Reasoning Quality}
-\author{Anonymous Submission}
-\affiliations{Anonymous Affiliation}
+\author{
+    Shichao Song\textsuperscript{\rm 1},
+    Xun Liang\textsuperscript{\rm 1}\corresponding,
+    Huayi Lai\textsuperscript{\rm 1},
+    Simin Niu\textsuperscript{\rm 1},
+    Jiawei Yang\textsuperscript{\rm 1},
+    Qingchen Yu\textsuperscript{\rm 2}
+}
+\affiliations{
+    \textsuperscript{\rm 1}Renmin University of China, Beijing, China\\
+    \textsuperscript{\rm 2}Beihang University, Beijing, China
+}
 
 \begin{document}
 
@@ -39,7 +49,7 @@ All experiments run on a single NVIDIA RTX PRO 6000 (96GB) under Linux, with Pyt
 \toprule
 \textbf{Pipeline} & \textbf{Component} & \textbf{Pinned setting} \\
 \midrule
-Shared & Trace-pair benchmark & \texttt{[anonymized]/ReasoningTracePairs}@\texttt{74408de}; SHA-256 deterministic selection (seed 42) \\
+Shared & Trace-pair benchmark & \texttt{Ki-Seki/ReasoningTracePairs}@\texttt{74408de}; SHA-256 deterministic selection (seed 42) \\
 Shared & PRM800K source & \texttt{openai/prm800k}@\texttt{7ecc794}; mirror \texttt{codys12/PRM800K}@\texttt{43f8553}; file SHA-256 verified \\
 \midrule
 SARL & Segmentation \& embedding & Paragraph boundaries + discourse markers; \texttt{Qwen3-Embedding-0.6B}@\texttt{97b0c61} \\

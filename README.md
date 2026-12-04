@@ -4,6 +4,7 @@ Code for the AAAI 2027 paper *Post-Hoc Reasoning Trace Structures Do Not Reliabl
 
 - Benchmark: [`Ki-Seki/ReasoningTracePairs`](https://huggingface.co/datasets/Ki-Seki/ReasoningTracePairs)
 - Experiment outputs: [`Ki-Seki/trace-structure-exp`](https://huggingface.co/datasets/Ki-Seki/trace-structure-exp)
+- Supplementary document (Tables A1 and A2 cited in the paper): [`AuthorKit27/SupplementaryDocument.pdf`](AuthorKit27/SupplementaryDocument.pdf)
 
 ## Layout
 
