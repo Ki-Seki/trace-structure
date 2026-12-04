@@ -127,6 +127,11 @@
 \begin{abstract}
 A growing body of work converts the long free-text traces of large reasoning models into structured objects---transition graphs, persistent topology, or semantic trees---and uses the result as a training reward, a quality predictor, or an explanation. Being able to construct a structure, however, does not imply that the structure measures reasoning quality: segmentation, representation, and annotation can discard task-relevant differences while adding noise. We conduct a paired validity audit of SARL, TDA, and LCoT2Tree on 6,554 same-problem correct--incorrect trace pairs spanning mathematics, code, and general agent tasks, plus 2,000 single-step substitution pairs. The three methods fail at three different stages of the pipeline they share. SARL's scalar readout collapses distinct graphs onto identical scores, and its direction on the remaining pairs flips across domains. TDA features are dominated by trace scale, fall to chance once step count is controlled, and never stably beat structure-free baselines; although we reproduce the method's original alignment result, the alignment itself carries almost no correctness information. LCoT2Tree's deterministic segmentation maps most short traces and agent trajectories onto identical reader inputs before any annotation call is made---so no stronger annotator can help---while the pipeline consumes 489.9M annotator tokens. A structure-free content probe meanwhile recovers correctness signal that the structured pipelines discard. Directionality, resolution, advantage over cheap references, and full cost must therefore each be verified before a post-hoc structure is used as a reward, a proxy, or an explanation: structural sophistication is not validity evidence.
 \end{abstract}
+
+\begin{links}
+    \link{Code}{https://github.com/Ki-Seki/trace-structure}
+\end{links}
+
 \section{Introduction}
 
 Chain-of-Thought (CoT) lets language models unfold intermediate computation explicitly \cite{wei2022chain}; verifiable-reward training such as Group Relative Policy Optimization \cite{shao2024deepseekmath} and large reasoning models \cite{deepseekai2025r1} have since produced long traces that interleave exploration, backtracking, and verification.
