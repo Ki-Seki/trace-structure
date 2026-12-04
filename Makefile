@@ -6,7 +6,7 @@
 #   make distclean  -> also remove the PDFs and the archive
 
 PAPER_DIR := AuthorKit27
-DOCS      := AnonymousSubmission2027 SupplementaryDocument ReproducibilityChecklist
+DOCS      := TraceStructureCameraReady SupplementaryDocument ReproducibilityChecklist
 LATEXMK   := latexmk -pdf -cd -interaction=nonstopmode -halt-on-error
 ZIP       := code_supplement.zip
 
@@ -21,7 +21,7 @@ pdfs:
 	$(LATEXMK) $(addprefix $(PAPER_DIR)/,$(DOCS))
 
 paper:
-	$(LATEXMK) $(PAPER_DIR)/AnonymousSubmission2027
+	$(LATEXMK) $(PAPER_DIR)/TraceStructureCameraReady
 
 supp:
 	$(LATEXMK) $(PAPER_DIR)/SupplementaryDocument

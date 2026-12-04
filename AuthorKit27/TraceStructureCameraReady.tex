@@ -2,7 +2,7 @@
 % TODO: re-read the English paper twice before submission
 
 \documentclass[letterpaper]{article} % DO NOT CHANGE THIS
-\usepackage[submission]{aaai2027}  % DO NOT CHANGE THIS
+\usepackage{aaai2027}  % DO NOT CHANGE THIS
 % The serif, sans-serif, and monospaced fonts are loaded automatically by
 % aaai2027.sty (newtxtext, helvet, courier). DO NOT add \usepackage{times},
 % \usepackage{helvet}, \usepackage{courier}, or any other font package.
@@ -108,68 +108,17 @@
 \title{Post-Hoc Reasoning Trace Structures Do Not Reliably Measure Reasoning Quality}
 
 \author{
-    %Authors
-    % All authors must be in the same font size and format.
-    Written by AAAI Press Staff\textsuperscript{\rm 1}\thanks{With help from the AAAI Publications Committee.}\\
-    AAAI Style Contributions by Peter Patel Schneider,
-    Sunil Issar,\\
-    J. Scott Penberthy,
-    George Ferguson,
-    Hans Guesgen,
-    Francisco Cruz\equalcontrib\corresponding,
-    Marc Pujol-Gonzalez\equalcontrib\corresponding
+    Shichao Song\textsuperscript{\rm 1},
+    Xun Liang\textsuperscript{\rm 1}\corresponding,
+    Huayi Lai\textsuperscript{\rm 1},
+    Simin Niu\textsuperscript{\rm 1},
+    Jiawei Yang\textsuperscript{\rm 1},
+    Qingchen Yu\textsuperscript{\rm 2}
 }
 \affiliations{
-    %Afiliations
-    \textsuperscript{\rm 1}Association for the Advancement of Artificial Intelligence\\
-    % If you have multiple authors and multiple affiliations
-    % use superscripts in text and roman font to identify them.
-    % For example,
-
-    % Sunil Issar\textsuperscript{\rm 2},
-    % J. Scott Penberthy\textsuperscript{\rm 3},
-    % George Ferguson\textsuperscript{\rm 4}\corresponding,
-    % Hans Guesgen\textsuperscript{\rm 5}
-    % Note that the comma should be placed after the superscript
-
-    1101 Pennsylvania Ave, NW Suite 300\\
-    Washington, DC 20004 USA\\
-    % email address must be in roman text type, not monospace or sans serif
-    proceedings-questions@aaai.org
-%
-% See more examples next
+    \textsuperscript{\rm 1}Renmin University of China, Beijing, China\\
+    \textsuperscript{\rm 2}Beihang University, Beijing, China
 }
-
-%Example, Single Author, ->> remove \iffalse,\fi and place them surrounding AAAI title to use it
-\iffalse
-\title{My Publication Title --- Single Author}
-\author {
-    Author Name
-}
-\affiliations{
-    Affiliation\\
-    Affiliation Line 2\\
-    name@example.com
-}
-\fi
-
-\iffalse
-%Example, Multiple Authors, ->> remove \iffalse,\fi and place them surrounding AAAI title to use it
-\title{My Publication Title --- Multiple Authors}
-\author {
-    % Authors
-    First Author Name\textsuperscript{\rm 1,\rm 2}\equalcontrib,
-    Second Author Name\textsuperscript{\rm 2}\equalcontrib,
-    Third Author Name\textsuperscript{\rm 1}\corresponding
-}
-\affiliations {
-    % Affiliations
-    \textsuperscript{\rm 1}Affiliation 1\\
-    \textsuperscript{\rm 2}Affiliation 2\\
-    firstAuthor@affiliation1.com, secondAuthor@affilation2.com, thirdAuthor@affiliation1.com
-}
-\fi
-
 
 \begin{document}
 
@@ -368,10 +317,8 @@ We audit explicit structures built post hoc from observable free text, read as r
 \section{Conclusion}
 
 Analyzing how long reasoning traces are organized is a natural and important direction, but free text does not automatically supply nodes, edges, or graph scores. Three methods of increasing complexity expose a discrete reward lacking local correctness resolution; topological features coupled to step cardinality that never stably beat cheap baselines; and a semantic tree whose correctness differences are erased by deterministic segmentation before any annotation call, at a cost incommensurate with its readout. The content reference shows the correctness signal was linearly readable in the trace text all along---the structuring pipelines failed to retain it. The shared finding is not that graphs are worthless, but that the existence and sophistication of a graph are not, by themselves, validity evidence. Future work should satisfy this checklist before using structure for training, evaluation, or explanation; establishing the habit early matters most while the direction is still expanding, before unvalidated proxies entrench themselves as default measurements.
-% \section*{Acknowledgments}
-% AAAI is especially grateful to Peter Patel Schneider for his work in implementing the original aaai.sty file, liberally using the ideas of other style hackers, including Barbara Beeton. We also acknowledge with thanks the work of George Ferguson for his guide to using the style and BibTeX files --- which has been incorporated into this document --- and Hans Guesgen, who provided several timely modifications, as well as the many others who have, from time to time, sent in suggestions on improvements to the AAAI style. We are especially grateful to Francisco Cruz, Marc Pujol-Gonzalez, and Mico Loretan for the improvements to the Bib\TeX{} and \LaTeX{} files made in 2020.
-%
-% The preparation of the \LaTeX{} and Bib\TeX{} files that implement these instructions was supported by Schlumberger Palo Alto Research, AT\&T Bell Laboratories, Morgan Kaufmann Publishers, The Live Oak Press, LLC, and AAAI Press. Bibliography style changes were added by Sunil Issar. \verb+\+pubnote was added by J. Scott Penberthy. George Ferguson added support for printing the AAAI copyright slug. Additional changes to aaai2027.sty and aaai2027.bst have been made by Francisco Cruz, Marc Pujol-Gonzalez, and Mico Loretan.
+\section*{Acknowledgments}
+This work was supported by National Natural Science Foundation of China (62676419, 72631007), Natural Science Foundation of Shandong Province of China (ZR2026LLX011), Fundamental Research Funds for Central Universities and the Research Funds of Renmin University of China 24XNKJ31, CCF--Ant Foundation Science Grant (CCF--AFSG--RF20260119), and National Social Science Foundation of China 25\&ZD215. Xun Liang is the corresponding author of this paper.
 
 \bibliography{aaai2027}
 
