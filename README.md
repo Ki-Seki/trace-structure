@@ -58,6 +58,12 @@ bash exp_<name>/run.sh        # starts a tmux session; see printed log path
 API-backed runs need credentials in the environment: the LCoT2Tree
 build uses `DEEPSEEK_API_KEY`.
 
+The annotator robustness experiment in `exp_lcot2tree_annotator_robustness/`
+uses `OPENAI_API_KEY` to rebuild trees with GPT-5.4 for the first 150 OpenR1-Math
+problem groups. It compares those trees with the original DeepSeek V4 Flash
+trees on shared pairs using the same trained readers. The reference trees
+and scores come from `experiment_outputs/exp_lcot2tree_trace_pairs/`.
+
 ## Validating the literature-trend corpus
 
 ```bash
