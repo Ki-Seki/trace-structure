@@ -5,7 +5,7 @@
     "tda",
     "trend"
   ],
-  "generated_at_utc": "2026-07-29T06:56:27.679769+00:00",
+  "generated_at_utc": "2026-12-05T01:49:46.730210+00:00",
   "generator": "generate_statistical_figures.py",
   "hf_dataset": "Ki-Seki/trace-structure-exp",
   "hf_revision": "14d739a7d750314239801ebc938d6b5c0b441241",
@@ -121,12 +121,12 @@
   },
   "outputs": {
     "paired_margin_distributions.pdf": {
-      "bytes": 52332,
-      "sha256": "6eef02b92af8f9727007a69557afc64a7fc31bd72dc792fe8878c09b67a0d838"
+      "bytes": 52568,
+      "sha256": "9c69d30499d3fb3090e00cca64b015b2e945c303f5118980b1b0ee2f59e5b59d"
     },
     "paired_margin_distributions.png": {
-      "bytes": 193245,
-      "sha256": "f8e49ed39f0c1fba1d2aa89922010c2214f4707eaf14a74e6f9b5c82a9f6e49d"
+      "bytes": 213514,
+      "sha256": "39ae3d8e9da7813d3bcd991aeab3eb6f3165c88b195a53565cc7cfb1325551db"
     },
     "sarl_prm800k_sensitivity.pdf": {
       "bytes": 17924,
@@ -145,12 +145,12 @@
       "sha256": "990a8396a1d0311ebcd6b88573078a5fd80ae840294b9ed54c5373743689b022"
     },
     "trace_structure_research_trend.pdf": {
-      "bytes": 26478,
-      "sha256": "de092ddb018aced82b2d897bbbb0c0eaaca28e4211f687f2c65e787e55838888"
+      "bytes": 26543,
+      "sha256": "eb6ce39c0e9e6243056cdca46469ed04a7a05c43d6c2b514604bbab91ad3e45b"
     },
     "trace_structure_research_trend.png": {
-      "bytes": 81583,
-      "sha256": "8cf4fd4c713222580799871fcaa48d34be025928d372328cc2d3a040aabc8eef"
+      "bytes": 78732,
+      "sha256": "0537de5f3bf848d193436fdc32b7bc73a4205ba7659f2bbe53dde3a268f4c72e"
     }
   },
   "seed": 42,
