@@ -60,6 +60,10 @@ MARGIN_METHODS = (
     ("gatv2", "LCoT2Tree"),
     ("format5", "Format5"),
 )
+# AAAI Press rejects figure text below 7pt as printed. The figures are drawn
+# 3.35in wide and set at \columnwidth (3.31in), so 7.2pt prints at 7.1pt.
+MIN_FONT_SIZE = 7.2
+
 MARGIN_DISPLAY_LIMIT = 4.0
 MARGIN_ASINH_SCALE = 0.25
 
@@ -520,7 +524,7 @@ def make_margin_distribution_figure(
                 annotation,
                 ha="right",
                 va="bottom",
-                fontsize=4.55,
+                fontsize=MIN_FONT_SIZE,
                 color=COLORS["ink"],
                 bbox={
                     "facecolor": COLORS["paper"],
@@ -561,7 +565,9 @@ def make_margin_distribution_figure(
         )
         axis.set_yticks(row_positions + 0.12)
         if panel_index % 2 == 0:
-            axis.set_yticklabels([label for _, label in CONFIGS], fontsize=5.8)
+            axis.set_yticklabels(
+                [label for _, label in CONFIGS], fontsize=MIN_FONT_SIZE
+            )
             for tick_label in axis.get_yticklabels():
                 tick_label.set_rotation(27)
                 tick_label.set_rotation_mode("anchor")
@@ -570,10 +576,13 @@ def make_margin_distribution_figure(
         else:
             axis.set_yticklabels([])
         axis.set_xlim(-x_limit, x_limit)
-        axis.set_ylim(-0.12, row_positions[0] + 0.62)
+        # Headroom for the top row's annotation below the panel title.
+        axis.set_ylim(-0.12, row_positions[0] + 0.82)
         raw_ticks = np.asarray([-4.0, -1.0, 0.0, 1.0, 4.0])
         axis.set_xticks(np.arcsinh(raw_ticks / MARGIN_ASINH_SCALE))
-        axis.set_xticklabels(["-4", "-1", "0", "1", "4"], fontsize=5.6)
+        axis.set_xticklabels(
+            ["-4", "-1", "0", "1", "4"], fontsize=MIN_FONT_SIZE
+        )
         axis.grid(axis="x", color=COLORS["grid"], linewidth=0.5, alpha=0.75)
         axis.set_axisbelow(True)
         axis.spines["top"].set_visible(False)
@@ -984,31 +993,38 @@ def make_trend_figure(
                     fontsize=8, fontweight="bold", color=TREND_BAR_DARK)
         elif value > 0:
             ax.text(x, value + 0.9, str(value), ha="center", va="bottom",
-                    fontsize=6, color=TREND_SLATE)
+                    fontsize=MIN_FONT_SIZE, color=TREND_SLATE)
 
     # Headline badge
     ax.text(-0.55, 40.4, f"{TREND_TOTAL} studies", ha="left", va="top",
             fontsize=10, fontweight="bold", color=TREND_BAR_DARK)
     ax.text(1.5, 40.0, "through Jun 2026", ha="left", va="top",
-            fontsize=6.6, color=TREND_SLATE)
+            fontsize=MIN_FONT_SIZE, color=TREND_SLATE)
     ax.text(-0.55, 36.8, "new post-hoc trace-structure papers per half-year",
-            ha="left", va="top", fontsize=6.2, color=TREND_SLATE_SOFT,
-            style="italic")
+            ha="left", va="top", fontsize=MIN_FONT_SIZE,
+            color=TREND_SLATE_SOFT, style="italic")
 
     # Legend on one line: a boxed two-row key left too much empty space here.
     legend_y = 32.6
     ax.plot([-0.45], [legend_y], marker="D", markersize=3.0, zorder=5,
             markerfacecolor="white", markeredgecolor=TREND_SLATE,
             markeredgewidth=0.8)
-    ax.text(-0.28, legend_y, "context milestones (not counted)", ha="left",
-            va="center", fontsize=6.2, color=TREND_SLATE, zorder=5)
-    for offset, color in ((3.30, TREND_MAGENTA), (3.46, TREND_AMBER),
-                          (3.62, TREND_GREEN)):
-        ax.plot([offset], [legend_y], marker="o", markersize=3.4, zorder=5,
-                markerfacecolor=color, markeredgecolor="white",
+    milestone_key = ax.text(
+        -0.28, legend_y, "context milestones (not counted)", ha="left",
+        va="center", fontsize=MIN_FONT_SIZE, color=TREND_SLATE, zorder=5)
+    # The second key starts where the first one ends, so the line keeps
+    # clear of the 26H1 bar whatever the type size.
+    fig.canvas.draw()
+    key_end = ax.transData.inverted().transform(
+        milestone_key.get_window_extent().get_points()
+    )[1][0]
+    for offset, color in ((0.32, TREND_MAGENTA), (0.48, TREND_AMBER),
+                          (0.64, TREND_GREEN)):
+        ax.plot([key_end + offset], [legend_y], marker="o", markersize=3.4,
+                zorder=5, markerfacecolor=color, markeredgecolor="white",
                 markeredgewidth=0.7)
-    ax.text(3.80, legend_y, "methods audited in this paper", ha="left",
-            va="center", fontsize=6.2, color=TREND_SLATE, zorder=5)
+    ax.text(key_end + 0.82, legend_y, "audited in this paper", ha="left",
+            va="center", fontsize=MIN_FONT_SIZE, color=TREND_SLATE, zorder=5)
 
     # Context milestones: staircase event stems with baseline pins
     milestones = [
@@ -1027,7 +1043,7 @@ def make_trend_figure(
 
     # Sparse-era note over the 2022H1--2024H2 stubs
     ax.text(2.0, 7.4, "5 papers in 3 years", ha="center", va="bottom",
-            fontsize=6.4, color=TREND_SLATE, style="italic")
+            fontsize=MIN_FONT_SIZE, color=TREND_SLATE, style="italic")
 
     # Audited methods, flagged with the pipeline-figure accents
     flags = [
@@ -1057,7 +1073,8 @@ def make_trend_figure(
 
     # Axes: baseline only, direct labels carry the values
     ax.set_xticks(range(len(TREND_PERIODS)))
-    ax.set_xticklabels(TREND_PERIODS, fontsize=6.4, color=TREND_SLATE)
+    ax.set_xticklabels(TREND_PERIODS, fontsize=MIN_FONT_SIZE,
+                       color=TREND_SLATE)
     ax.tick_params(axis="x", length=0, pad=5.5)
     ax.set_yticks([])
     for spine in ("left", "right", "top"):

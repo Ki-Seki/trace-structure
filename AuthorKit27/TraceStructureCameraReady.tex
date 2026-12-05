@@ -206,7 +206,6 @@ Table~\ref{tab:unified-audit} places the three methods' results, coverage, diagn
 
 \begin{table*}[!t]
 \centering
-\setlength{\tabcolsep}{3.2pt}
 \renewcommand{\arraystretch}{1.10}
 \input{tables/table_unified_audit}
 \caption{Unified audit matrix. Collision and CondWin rows appear only where collisions occur; TDA never collides and the baselines at most 0.4\%, so there CondWin equals PairAcc. Rows above each dashed line are the primary metrics.}
@@ -285,7 +284,7 @@ The cardinality dependence predicts a testable corollary: control trace scale an
 
 The dominant axis of variation in TDA summaries is the scale of the trace; the readout falls to chance once scale is controlled, and fitting gold-solution alignment does not establish it as a quality measure. The failure sits at the \emph{external validity} stage: the readout has resolution, but the differences it resolves do not measure correctness.
 
-\section{LCoT2Tree: Segmentation Erases Correctness Differences before Annotation}
+\section{LCoT2Tree: Segmentation Erases Correctness Differences Before Annotation}
 
 A final family, seeking to escape the rigidity of heuristic graph construction, uses strong language models to convert traces into explicit semantic or dependency graphs and then reads reasoning quality from those structures \cite{feng2025effectivereasoning,li2026cotjudger}. LCoT2Tree represents this family: it makes the exploration, backtracking, and validation inside long CoT explicit, serving structural diagnosis, correctness prediction, error-pattern explanation, and Best-of-$N$ selection \cite{jiang-etal-2025-makes}. Its five-stage annotator extracts a reasoning sketch, segments thoughts at transition cues, aligns reasoning steps, labels four function types, and assembles a typed semantic tree; the thought segmentation runs in official rule-based code, and the annotator is a DeepSeek model following the original paper's recommendation. The GATv2 \cite{brody2022attentive} reader uses five-dimensional node features (thought index, depth, cumulative tokens, child count, same-depth node count) and four types of signed bidirectional edges, producing a correctness score through two GATv2 layers, mean pooling, and a multilayer perceptron.
 
