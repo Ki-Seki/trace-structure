@@ -78,7 +78,7 @@ UNIFIED_COLUMN_SPEC = (
     "\\begin{tabular}"
     "{>{\\centering\\arraybackslash}p{0.025\\textwidth} "
     ">{\\raggedright\\arraybackslash}p{0.25\\textwidth} "
-    "*{4}{>{\\centering\\arraybackslash}p{0.158\\textwidth}}}"
+    "*{4}{>{\\centering\\arraybackslash}p{0.145\\textwidth}}}"
 )
 
 
@@ -729,7 +729,6 @@ def make_prm800k_substitution_table(output_dir: Path) -> tuple[Path, set[Path]]:
     summary = read_json(TDA_PRM_PATH)
     lines = [
         GENERATED_HEADER,
-        "\\setlength{\\tabcolsep}{4pt}",
         "\\begin{tabular}{@{}lccc@{}}",
         "\\toprule",
         "\\textbf{Reader} & \\textbf{PairAcc} & "
