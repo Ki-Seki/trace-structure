@@ -138,11 +138,12 @@ Chain-of-Thought (CoT) lets language models unfold intermediate computation expl
 Studying how these texts are organized is a natural next step: if traces carry stable structure, that structure might support quality assessment, error diagnosis, and training rewards.
 The direction has grown fast---Figure~\ref{fig:research-trend} counts 5 papers across the six half-years from 2022H1 to 2024H2, then 15 and 18 in the two halves of 2025, and 37 in 2026H1 alone.
 
-\begingroup\centering
+\begin{figure}[t]
+    \centering
     \includegraphics[width=\columnwidth]{figures/trace_structure_research_trend.pdf}
-    \captionof{figure}{Trend of post-hoc trace-structure work. The paper list and inclusion criteria are provided in the code repository.}
-    \label{fig:research-trend}\par\endgroup
-\medskip
+    \caption{Trend of post-hoc trace-structure work. The paper list and inclusion criteria are provided in the code repository.}
+    \label{fig:research-trend}
+\end{figure}
 
 That pace makes validity auditing urgent: once an unvalidated structural proxy is adopted as a reward or an evaluator, its segmentation, graph-construction, and readout assumptions are inherited by follow-up work and amplified. Identifying the shared failure stages while the family is still forming keeps unreliable measurement from becoming default practice.
 
